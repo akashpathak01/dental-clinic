@@ -1,0 +1,62 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import Layout from './components/Layout';
+import LoginPage from './pages/LoginPage';
+
+// Page imports
+import Dashboard from './pages/Dashboard';
+import LabCases from './pages/LabCases';
+import AddLabCase from './pages/AddLabCase';
+import Expenses from './pages/Expenses';
+import Laboratories from './pages/Laboratories';
+import Vendors from './pages/Vendors';
+import Financials from './pages/Financials';
+import Employees from './pages/Employees';
+import Schedule from './pages/Schedule';
+import Leaves from './pages/Leaves';
+import Reports from './pages/Reports';
+import Reminders from './pages/Reminders';
+import Settings from './pages/Settings';
+import Salaries from './pages/Salaries';
+
+function ProtectedRoutes() {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/lab-cases" element={<LabCases />} />
+        <Route path="/add-lab-case" element={<AddLabCase />} />
+        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/laboratories" element={<Laboratories />} />
+        <Route path="/vendors" element={<Vendors />} />
+        <Route path="/financials" element={<Financials />} />
+        <Route path="/analytics" element={<Financials />} />
+        <Route path="/employees" element={<Employees />} />
+        <Route path="/schedule" element={<Schedule />} />
+        <Route path="/leaves" element={<Leaves />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/reminders" element={<Reminders />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/salaries" element={<Salaries />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </Layout>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/*" element={<ProtectedRoutes />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
