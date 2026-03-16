@@ -43,6 +43,11 @@ export const EXPENSES = [
   { id: 5, date: '2026-03-10', vendorCategory: 'Equipment', vendor: 'DentEquip Arabia', invoiceNumber: 'INV-2026-005', amount: 3300, paymentStatus: 'Paid' },
 ];
 
+export const LAB_PAYMENTS = [
+  { id: 1, labId: 1, labName: 'Precision Dental Lab', invoiceNumber: 'INV-224', paymentDate: '2026-03-10', totalAmount: 1500, caseCount: 3, attachment: null, cases: [1, 4] },
+  { id: 2, labId: 2, labName: 'SmileCraft Laboratory', invoiceNumber: 'INV-885', paymentDate: '2026-03-12', totalAmount: 2800, caseCount: 1, attachment: null, cases: [3] },
+];
+
 export const LEAVE_REQUESTS = [
   { id: 1, employeeId: 3, employeeName: 'Fatima Hassan', role: 'Secretary', type: 'Annual', from: '2026-03-20', to: '2026-03-25', days: 6, reason: 'Family vacation', status: 'Pending' },
   { id: 2, employeeId: 4, employeeName: 'Dr. Khalid Amir', role: 'Dentist', type: 'Sick', from: '2026-03-15', to: '2026-03-16', days: 2, reason: 'Medical appointment', status: 'Approved' },
@@ -68,26 +73,26 @@ export const REVENUE_DATA = [
 ];
 
 export const EXPENSE_CATEGORIES = [
-  { name: 'Medical Supplies', value: 45, color: '#0EA5A4' },
-  { name: 'Equipment', value: 25, color: '#3B82F6' },
-  { name: 'Cleaning', value: 10, color: '#22D3EE' },
+  { name: 'Medical Supplies', value: 45, color: '#2F5D90' },
+  { name: 'Equipment', value: 25, color: '#F58220' },
+  { name: 'Cleaning', value: 10, color: '#78A4CF' },
   { name: 'Utilities', value: 12, color: '#10B981' },
   { name: 'Others', value: 8, color: '#F59E0B' },
 ];
 
 export const PROSTHESIS_STATS = [
-  { name: 'Crown', value: 38, color: '#0EA5A4' },
-  { name: 'Bridge', value: 22, color: '#3B82F6' },
-  { name: 'Removable', value: 15, color: '#22D3EE' },
+  { name: 'Crown', value: 38, color: '#2F5D90' },
+  { name: 'Bridge', value: 22, color: '#F58220' },
+  { name: 'Removable', value: 15, color: '#A5C3DF' },
   { name: 'Veneer', value: 14, color: '#10B981' },
   { name: 'Night Guard', value: 7, color: '#F59E0B' },
   { name: 'Inlay/Onlay', value: 4, color: '#EF4444' },
 ];
 
 export const VENDOR_STATS = [
-  { name: 'Medical Supplies', value: 45, color: '#0EA5A4' },
-  { name: 'Equipment', value: 30, color: '#3B82F6' },
-  { name: 'Cleaning', value: 15, color: '#22D3EE' },
+  { name: 'Medical Supplies', value: 45, color: '#2F5D90' },
+  { name: 'Equipment', value: 30, color: '#F58220' },
+  { name: 'Cleaning', value: 15, color: '#A5C3DF' },
   { name: 'Others', value: 10, color: '#10B981' },
 ];
 
@@ -100,12 +105,12 @@ export const ROLE_NAV = {
     { label: 'Laboratories', path: '/laboratories', icon: 'Building2' },
     { label: 'Vendors', path: '/vendors', icon: 'Store' },
     { label: 'Financials', path: '/financials', icon: 'TrendingUp' },
+    { label: 'Lab Payments', path: '/lab-payments', icon: 'CreditCard' },
     { label: 'Employees', path: '/employees', icon: 'Users' },
     { label: 'Schedule', path: '/schedule', icon: 'CalendarDays' },
     { label: 'Leave Requests', path: '/leaves', icon: 'ClipboardList' },
     { label: 'Reports', path: '/reports', icon: 'BarChart3' },
     { label: 'Reminders', path: '/reminders', icon: 'Bell' },
-    { label: 'Settings', path: '/settings', icon: 'Settings' },
   ],
   manager: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
@@ -114,6 +119,7 @@ export const ROLE_NAV = {
     { label: 'Schedule', path: '/schedule', icon: 'CalendarDays' },
     { label: 'Leave Approvals', path: '/leaves', icon: 'ClipboardList' },
     { label: 'Reports', path: '/reports', icon: 'BarChart3' },
+    { label: 'Lab Payments', path: '/lab-payments', icon: 'CreditCard' },
   ],
   secretary: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
@@ -142,5 +148,97 @@ export const ROLE_NAV = {
     { label: 'Salaries', path: '/salaries', icon: 'Wallet' },
     { label: 'Financial Analytics', path: '/analytics', icon: 'BarChart3' },
     { label: 'Reports', path: '/reports', icon: 'FileText' },
+    { label: 'Lab Payments', path: '/lab-payments', icon: 'CreditCard' },
   ],
+};
+
+// Role-Based Access Control (RBAC) Permissions Matrix
+export const ROLE_PERMISSIONS = {
+  admin: {
+    dashboard: ['view', 'create', 'edit', 'delete', 'export'],
+    labCases: ['view', 'create', 'edit', 'delete', 'export'],
+    expenses: ['view', 'create', 'edit', 'delete', 'export'],
+    laboratories: ['view', 'create', 'edit', 'delete', 'export'],
+    vendors: ['view', 'create', 'edit', 'delete', 'export'],
+    financials: ['view', 'create', 'edit', 'delete', 'export'],
+    employees: ['view', 'create', 'edit', 'delete', 'export'],
+    schedule: ['view', 'create', 'edit', 'delete', 'export'],
+    leaves: ['view', 'create', 'edit', 'delete', 'export'],
+    reports: ['view', 'create', 'edit', 'delete', 'export'],
+    labPayments: ['view', 'create', 'edit', 'delete', 'export'],
+    reminders: ['view', 'create', 'edit', 'delete', 'export'],
+    settings: ['view', 'create', 'edit', 'delete', 'export'],
+  },
+  manager: {
+    dashboard: ['view', 'export'],
+    labCases: ['view', 'create', 'edit', 'export'],
+    expenses: ['view', 'create', 'edit', 'export'],
+    laboratories: ['view'],
+    vendors: ['view'],
+    financials: ['view'],
+    employees: ['view', 'edit'],
+    schedule: ['view', 'create', 'edit'],
+    leaves: ['view', 'create', 'edit'],
+    reports: ['view', 'export'],
+    labPayments: ['view'],
+    reminders: ['view'],
+    settings: ['view'],
+  },
+  secretary: {
+    dashboard: ['view'],
+    labCases: ['view', 'create', 'edit'],
+    expenses: ['view', 'create'],
+    schedule: ['view', 'create', 'edit'],
+    leaves: ['view', 'create'],
+    reminders: ['view'],
+    settings: ['view'],
+  },
+  dentist: {
+    dashboard: ['view'],
+    labCases: ['view', 'edit'],
+    schedule: ['view'],
+    leaves: ['view', 'create'],
+    settings: ['view'],
+  },
+  assistant: {
+    dashboard: ['view'],
+    labCases: ['view'],
+    schedule: ['view'],
+    leaves: ['view', 'create'],
+    settings: ['view'],
+  },
+  accountant: {
+    dashboard: ['view'],
+    expenses: ['view', 'create', 'edit', 'export'],
+    financials: ['view', 'export'],
+    reports: ['view', 'export'],
+    labPayments: ['view', 'create', 'edit', 'export'],
+    settings: ['view'],
+  },
+};
+
+// Centralized System Configuration
+export const SYSTEM_CONFIG = {
+  prosthesisTypes: ['Crown', 'Bridge', 'Removable', 'Veneer', 'Night Guard', 'Inlay/Onlay', 'Implant Crown'],
+  vendorCategories: ['Materials', 'Service or Repair', 'Equipment', 'Groceries', 'Rent', 'Cleaning', 'Others'],
+  expenseCategories: ['Medical Supplies', 'Equipment', 'Cleaning', 'Utilities', 'Salaries', 'Rent', 'Marketing', 'Others'],
+};
+
+// Reminder Configuration
+export const REMINDER_SETTINGS = {
+  licenseExpiry: { daysBefore: 30, notifyType: 'Email + In-App', active: true },
+  visaExpiry: { daysBefore: 60, notifyType: 'Email + In-App', active: true },
+  inventoryStock: { threshold: 10, notifyType: 'In-App', active: false },
+};
+
+// Subscription Info
+export const SUBSCRIPTION_INFO = {
+  plan: 'Enterprise Pro',
+  expiryDate: '2027-03-31',
+  monthlyRate: 249,
+  history: [
+    { id: 'INV-001', date: '2026-03-01', amount: 249, status: 'Paid' },
+    { id: 'INV-002', date: '2026-02-01', amount: 249, status: 'Paid' },
+    { id: 'INV-003', date: '2026-01-01', amount: 249, status: 'Paid' },
+  ]
 };

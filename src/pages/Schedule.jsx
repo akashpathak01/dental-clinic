@@ -25,14 +25,14 @@ function ScheduleModal({ onClose, onSave }) {
             <label className="input-label">Date *</label>
             <input type="date" value={form.date} onChange={e => update('date', e.target.value)} className="input" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="input-label">Start Time</label>
-              <input type="time" value={form.startTime} onChange={e => update('startTime', e.target.value)} className="input" />
+              <label className="input-label text-xs">Start Time</label>
+              <input type="time" value={form.startTime} onChange={e => update('startTime', e.target.value)} className="input text-sm" />
             </div>
             <div>
-              <label className="input-label">End Time</label>
-              <input type="time" value={form.endTime} onChange={e => update('endTime', e.target.value)} className="input" />
+              <label className="input-label text-xs">End Time</label>
+              <input type="time" value={form.endTime} onChange={e => update('endTime', e.target.value)} className="input text-sm" />
             </div>
           </div>
         </div>
@@ -60,12 +60,14 @@ export default function Schedule() {
     <div className="space-y-5 animate-fade-in">
       {modal && <ScheduleModal onClose={() => setModal(false)} onSave={(s) => { setSchedules(prev => [...prev, s]); setModal(false); }} />}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="section-title">Schedule</h1>
-          <p className="section-subtitle">Employee working hours assignment</p>
+          <h1 className="section-title text-xl md:text-2xl">Schedule</h1>
+          <p className="section-subtitle text-xs md:text-sm">Employee working hours assignment</p>
         </div>
-        <button onClick={() => setModal(true)} className="btn-primary"><Plus size={15} /> Assign Schedule</button>
+        <button onClick={() => setModal(true)} className="btn-primary w-full sm:w-auto justify-center py-2 text-sm">
+          <Plus size={15} /> Assign Schedule
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
@@ -106,23 +108,25 @@ export default function Schedule() {
           {daySchedules.map(s => {
             const emp = EMPLOYEES.find(e => e.id === s.employeeId);
             return (
-              <div key={s.id} className="card card-hover flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-teal flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
-                  {(s.employeeName || emp?.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2)}
+              <div key={s.id} className="card card-hover flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-teal flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                    {(s.employeeName || emp?.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-gray-800 text-sm truncate">{s.employeeName || emp?.name}</p>
+                    <p className="text-xs text-gray-500">{emp?.jobTitle}</p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-gray-800">{s.employeeName || emp?.name}</p>
-                  <p className="text-xs text-gray-500">{emp?.jobTitle}</p>
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                  <div className="flex items-center gap-1.5 text-xs text-gray-600">
+                    <Clock size={14} className="text-primary" />
+                    <span className="font-medium whitespace-nowrap">{s.startTime} → {s.endTime}</span>
+                  </div>
+                  <button onClick={() => setSchedules(prev => prev.filter(ss => ss.id !== s.id))} className="btn-icon w-8 h-8 rounded-lg text-gray-400 hover:text-danger hover:bg-red-50">
+                    <Trash2 size={13} />
+                  </button>
                 </div>
-                <div className="flex items-center gap-1.5 text-sm text-gray-600">
-                  <Clock size={14} className="text-primary" />
-                  <span className="font-medium">{s.startTime}</span>
-                  <span className="text-gray-400">→</span>
-                  <span className="font-medium">{s.endTime}</span>
-                </div>
-                <button onClick={() => setSchedules(prev => prev.filter(ss => ss.id !== s.id))} className="btn-icon w-7 h-7 rounded-lg text-gray-400 hover:text-danger hover:bg-red-50">
-                  <Trash2 size={13} />
-                </button>
               </div>
             );
           })}

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const COLORS = ['#0EA5A4', '#3B82F6', '#22D3EE', '#10B981', '#F59E0B', '#EF4444'];
+const COLORS = ['#2F5D90', '#F58220', '#A5C3DF', '#10B981', '#F59E0B', '#EF4444'];
 
 function StatCard({ icon: Icon, label, value, change, color, gradient }) {
   return (
@@ -51,23 +51,23 @@ function AdminDashboard() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="section-title">Admin Dashboard</h1>
-          <p className="section-subtitle">Overview of clinic operations • March 2026</p>
+          <h1 className="section-title text-xl md:text-2xl">Admin Dashboard</h1>
+          <p className="section-subtitle text-xs md:text-sm">Overview of clinic operations • March 2026</p>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => navigate('/add-lab-case')} className="btn-primary">
-            <Plus size={15} /> Add Lab Case
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <button onClick={() => navigate('/add-lab-case')} className="btn-primary flex-1 sm:flex-none justify-center py-2 text-xs md:text-sm">
+            <Plus size={15} /> Add Case
           </button>
-          <button onClick={() => navigate('/expenses')} className="btn-outline">
+          <button onClick={() => navigate('/expenses')} className="btn-outline flex-1 sm:flex-none justify-center py-2 text-xs md:text-sm">
             <Plus size={15} /> Add Expense
           </button>
         </div>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
         <StatCard icon={Clock} label="Pending Lab Cases" value={pendingCases} change="+2 this week" gradient="bg-gradient-teal" />
         <StatCard icon={AlertCircle} label="Unpaid Lab Cases" value={unpaidCases} gradient="bg-gradient-to-br from-amber-400 to-orange-500" />
         <StatCard icon={Receipt} label="Unpaid Expenses" value={`SAR ${(totalUnpaidExpenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-red-400 to-red-600" />
@@ -90,8 +90,8 @@ function AdminDashboard() {
             <AreaChart data={REVENUE_DATA} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0EA5A4" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#0EA5A4" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#2F5D90" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#2F5D90" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="exp" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#EF4444" stopOpacity={0.12} />
@@ -102,7 +102,7 @@ function AdminDashboard() {
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
               <Tooltip formatter={v => [`SAR ${v.toLocaleString()}`, '']} contentStyle={{ borderRadius: 12, border: '1px solid #f0f0f0', fontSize: 12 }} />
-              <Area type="monotone" dataKey="revenue" stroke="#0EA5A4" strokeWidth={2} fill="url(#rev)" name="Revenue" />
+              <Area type="monotone" dataKey="revenue" stroke="#2F5D90" strokeWidth={2} fill="url(#rev)" name="Revenue" />
               <Area type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={2} fill="url(#exp)" name="Expenses" />
               <Legend wrapperStyle={{ fontSize: 11 }} />
             </AreaChart>
@@ -121,8 +121,8 @@ function AdminDashboard() {
             <BarChart data={profitData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0EA5A4" />
-                  <stop offset="100%" stopColor="#22D3EE" />
+                  <stop offset="0%" stopColor="#2F5D90" />
+                  <stop offset="100%" stopColor="#F58220" />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -141,16 +141,18 @@ function AdminDashboard() {
         <div className="card">
           <h3 className="font-semibold text-gray-800 text-sm mb-1">Expense Categories</h3>
           <p className="text-xs text-gray-500 mb-4">Distribution by type</p>
-          <div className="flex items-center gap-4">
-            <ResponsiveContainer width="50%" height={160}>
-              <PieChart>
-                <Pie data={EXPENSE_CATEGORIES} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
-                  {EXPENSE_CATEGORIES.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                </Pie>
-                <Tooltip formatter={v => [`${v}%`, '']} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="flex-1 space-y-2">
+          <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-4">
+            <div className="w-full sm:w-1/2 flex justify-center">
+              <ResponsiveContainer width="100%" height={160}>
+                <PieChart>
+                  <Pie data={EXPENSE_CATEGORIES} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
+                    {EXPENSE_CATEGORIES.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                  </Pie>
+                  <Tooltip formatter={v => [`${v}%`, '']} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="w-full sm:flex-1 space-y-2">
               {EXPENSE_CATEGORIES.map((c, i) => (
                 <div key={i} className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
@@ -168,16 +170,18 @@ function AdminDashboard() {
         <div className="card">
           <h3 className="font-semibold text-gray-800 text-sm mb-1">Prosthesis Types</h3>
           <p className="text-xs text-gray-500 mb-4">Case distribution this month</p>
-          <div className="flex items-center gap-4">
-            <ResponsiveContainer width="50%" height={160}>
-              <PieChart>
-                <Pie data={PROSTHESIS_STATS} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
-                  {PROSTHESIS_STATS.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                </Pie>
-                <Tooltip formatter={v => [`${v}%`, '']} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="flex-1 space-y-2">
+          <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-4">
+            <div className="w-full sm:w-1/2 flex justify-center">
+              <ResponsiveContainer width="100%" height={160}>
+                <PieChart>
+                  <Pie data={PROSTHESIS_STATS} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="value">
+                    {PROSTHESIS_STATS.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                  </Pie>
+                  <Tooltip formatter={v => [`${v}%`, '']} contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="w-full sm:flex-1 space-y-2">
               {PROSTHESIS_STATS.map((c, i) => (
                 <div key={i} className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
@@ -288,15 +292,15 @@ function ManagerDashboard() {
           <AreaChart data={REVENUE_DATA} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="rev2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0EA5A4" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#0EA5A4" stopOpacity={0} />
+                <stop offset="5%" stopColor="#2F5D90" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#2F5D90" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
             <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
             <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #f0f0f0', fontSize: 12 }} />
-            <Area type="monotone" dataKey="revenue" stroke="#0EA5A4" strokeWidth={2} fill="url(#rev2)" name="Revenue" />
+            <Area type="monotone" dataKey="revenue" stroke="#2F5D90" strokeWidth={2} fill="url(#rev2)" name="Revenue" />
             <Area type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={2} fill="none" name="Expenses" />
             <Legend wrapperStyle={{ fontSize: 11 }} />
           </AreaChart>
@@ -425,8 +429,8 @@ function AccountantDashboard() {
             <BarChart data={profitData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="profitGrad2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0EA5A4" />
-                  <stop offset="100%" stopColor="#22D3EE" />
+                  <stop offset="0%" stopColor="#2F5D90" />
+                  <stop offset="100%" stopColor="#4B86BF" />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />

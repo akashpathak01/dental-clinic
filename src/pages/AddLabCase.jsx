@@ -49,11 +49,11 @@ export default function AddLabCase() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-5 animate-fade-in">
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="btn-ghost btn-sm">← Back</button>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <button onClick={() => navigate(-1)} className="btn-ghost btn-sm self-start sm:self-auto">← Back</button>
         <div>
-          <h1 className="section-title">Add Lab Case</h1>
-          <p className="section-subtitle">Create a new laboratory case</p>
+          <h1 className="section-title text-xl md:text-2xl">Add Lab Case</h1>
+          <p className="section-subtitle text-xs md:text-sm">Create a new laboratory case</p>
         </div>
       </div>
 
@@ -174,9 +174,9 @@ export default function AddLabCase() {
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={() => navigate(-1)} className="btn-ghost">Cancel</button>
-          <button type="submit" className="btn-primary">
+        <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4">
+          <button type="button" onClick={() => navigate(-1)} className="btn-ghost w-full sm:w-auto justify-center py-2 text-sm order-2 sm:order-1">Cancel</button>
+          <button type="submit" className="btn-primary w-full sm:w-auto justify-center py-2 text-sm order-1 sm:order-2">
             <Plus size={15} /> Create Lab Case
           </button>
         </div>

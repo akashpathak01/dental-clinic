@@ -19,6 +19,7 @@ import Reports from './pages/Reports';
 import Reminders from './pages/Reminders';
 import Settings from './pages/Settings';
 import Salaries from './pages/Salaries';
+import LabPayments from './pages/LabPayments';
 
 function ProtectedRoutes() {
   const { user } = useAuth();
@@ -42,6 +43,7 @@ function ProtectedRoutes() {
         <Route path="/reminders" element={<Reminders />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/salaries" element={<Salaries />} />
+        <Route path="/lab-payments" element={<LabPayments />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Layout>

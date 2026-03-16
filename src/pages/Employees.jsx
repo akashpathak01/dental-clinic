@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { EMPLOYEES as INITIAL_EMPLOYEES } from '../data/mockData';
-import { Plus, Edit2, Trash2, Users, AlertTriangle, X, Download, Upload } from 'lucide-react';
+import { BRANCHES, EMPLOYEES as INITIAL_EMPLOYEES } from '../data/mockData';
+import { Plus, Search, Filter, Download, Eye, Edit2, Trash2, CheckCircle, User, Activity, MapPin, Hash, Phone, Mail, Clock, Calendar, X, AlertCircle, Users, AlertTriangle, Upload } from 'lucide-react';
+import ConfirmModal from '../components/ConfirmModal';
+import { exportToCSV } from '../utils/exportUtils';
+import { useRef } from 'react';
 
 const ROLES = ['admin', 'manager', 'secretary', 'dentist', 'assistant', 'accountant'];
 const JOB_TITLES = ['Chief Dentist', 'Dentist', 'Dental Assistant', 'Clinic Manager', 'Secretary', 'Accountant', 'Receptionist', 'Lab Technician'];
@@ -24,40 +27,40 @@ function EmployeeModal({ item, onClose, onSave }) {
           <h2 className="font-bold text-gray-800">{item ? 'Edit Employee' : 'Add Employee'}</h2>
           <button onClick={onClose} className="btn-icon text-gray-400"><X size={18} /></button>
         </div>
-        <div className="px-6 py-4 grid grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <label className="input-label">Full Name *</label>
-            <input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Employee full name" className="input" />
+        <div className="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="sm:col-span-2">
+            <label className="input-label text-xs">Full Name *</label>
+            <input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Employee full name" className="input text-sm" />
           </div>
           <div>
-            <label className="input-label">ID Number *</label>
-            <input value={form.idNumber} onChange={e => update('idNumber', e.target.value)} placeholder="SA-10000000" className="input" />
+            <label className="input-label text-xs">ID Number *</label>
+            <input value={form.idNumber} onChange={e => update('idNumber', e.target.value)} placeholder="SA-10000000" className="input text-sm" />
           </div>
           <div>
-            <label className="input-label">Job Title *</label>
-            <select value={form.jobTitle} onChange={e => update('jobTitle', e.target.value)} className="select">
+            <label className="input-label text-xs">Job Title *</label>
+            <select value={form.jobTitle} onChange={e => update('jobTitle', e.target.value)} className="select text-sm">
               <option value="">Select...</option>
               {JOB_TITLES.map(t => <option key={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <label className="input-label">Role *</label>
-            <select value={form.role} onChange={e => update('role', e.target.value)} className="select">
+            <label className="input-label text-xs">Role *</label>
+            <select value={form.role} onChange={e => update('role', e.target.value)} className="select text-sm">
               <option value="">Select...</option>
-              {ROLES.map(r => <option key={r} className="capitalize">{r}</option>)}
+              {ROLES.map(r => <option key={r} className="capitalize text-sm">{r}</option>)}
             </select>
           </div>
           <div>
-            <label className="input-label">Start Date</label>
-            <input type="date" value={form.startDate} onChange={e => update('startDate', e.target.value)} className="input" />
+            <label className="input-label text-xs">Start Date</label>
+            <input type="date" value={form.startDate} onChange={e => update('startDate', e.target.value)} className="input text-sm" />
           </div>
           <div>
-            <label className="input-label">License Expiry</label>
-            <input type="date" value={form.licenseExpiry} onChange={e => update('licenseExpiry', e.target.value)} className="input" />
+            <label className="input-label text-xs">License Expiry</label>
+            <input type="date" value={form.licenseExpiry} onChange={e => update('licenseExpiry', e.target.value)} className="input text-sm" />
           </div>
           <div>
-            <label className="input-label">Visa Expiry</label>
-            <input type="date" value={form.visaExpiry} onChange={e => update('visaExpiry', e.target.value)} className="input" />
+            <label className="input-label text-xs">Visa Expiry</label>
+            <input type="date" value={form.visaExpiry} onChange={e => update('visaExpiry', e.target.value)} className="input text-sm" />
           </div>
         </div>
         <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
@@ -77,8 +80,13 @@ function isExpiringSoon(dateStr) {
 
 export default function Employees() {
   const [employees, setEmployees] = useState(INITIAL_EMPLOYEES);
-  const [modal, setModal] = useState(null);
+  const [search, setSearch] = useState('');
+  const [modal, setModal] = useState(null); // 'add' or 'edit'
   const [editItem, setEditItem] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [showImportSuccess, setShowImportSuccess] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleSave = (form) => {
     if (editItem) {
@@ -86,86 +94,163 @@ export default function Employees() {
     } else {
       setEmployees(prev => [...prev, { ...form, id: Date.now() }]);
     }
-    setModal(null); setEditItem(null);
+    setModal(null);
+    setEditItem(null);
+  };
+
+  const deleteEmployee = () => {
+    if (confirmDelete) {
+      setEmployees(prev => prev.filter(e => e.id !== confirmDelete));
+      setConfirmDelete(null);
+    }
+  };
+
+  const handleExport = () => {
+    exportToCSV(employees, 'Employees_List');
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImporting(true);
+      setTimeout(() => {
+        setImporting(false);
+        setShowImportSuccess(true);
+        e.target.value = '';
+      }, 1500);
+    }
   };
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {(modal || editItem) && <EmployeeModal item={editItem} onClose={() => { setModal(null); setEditItem(null); }} onSave={handleSave} />}
+      {(modal === 'add' || editItem) && (
+        <EmployeeModal item={editItem} onClose={() => { setModal(null); setEditItem(null); }} onSave={handleSave} />
+      )}
+      <ConfirmModal 
+        isOpen={!!confirmDelete}
+        title="Delete Employee?"
+        message="This action will remove the employee record permanently. Do you wish to continue?"
+        onConfirm={deleteEmployee}
+        onCancel={() => setConfirmDelete(null)}
+      />
 
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="section-title">Employees</h1>
-          <p className="section-subtitle">{employees.length} team members</p>
+      <ConfirmModal 
+        isOpen={showImportSuccess}
+        title="Sync Complete"
+        message="Employee records have been successfully imported and matched in the system database."
+        onConfirm={() => setShowImportSuccess(false)}
+        confirmText="Done"
+        showCancel={false}
+      />
+
+      {importing && (
+        <div className="fixed inset-0 z-[200] bg-white/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-bold text-primary animate-pulse uppercase tracking-widest">Processing Staff Records...</p>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button className="btn-ghost btn-sm"><Upload size={14} /> Import</button>
-          <button className="btn-ghost btn-sm"><Download size={14} /> Export</button>
-          <button onClick={() => setModal('add')} className="btn-primary"><Plus size={15} /> Add Employee</button>
+      )}
+
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        className="hidden" 
+        accept=".csv,.xlsx,.xls"
+      />
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="section-title text-xl md:text-2xl">Employees</h1>
+          <p className="section-subtitle text-xs md:text-sm">{employees.length} team members</p>
+        </div>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+          <button onClick={() => setModal('add')} className="btn-primary col-span-2 sm:w-auto order-first sm:order-last justify-center py-2.5 text-xs md:text-sm shadow-md shadow-primary/20">
+            <Plus size={18} /> Add Employee
+          </button>
+          <button onClick={handleImportClick} className="btn-ghost btn-sm border border-gray-100 justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0"><Upload size={14} /> Import</button>
+          <button onClick={handleExport} className="btn-ghost btn-sm border border-gray-100 justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0"><Download size={14} /> Export</button>
         </div>
       </div>
 
       {/* Expiry Alerts */}
       {employees.some(e => isExpiringSoon(e.licenseExpiry) || isExpiringSoon(e.visaExpiry)) && (
-        <div className="card border border-amber-200 bg-amber-50/50">
-          <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle size={16} className="text-warning" />
-            <p className="font-semibold text-amber-800 text-sm">Expiry Alerts</p>
+        <div className="card border border-amber-200 bg-amber-50/50 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600">
+              <AlertTriangle size={18} />
+            </div>
+            <p className="font-bold text-amber-900 text-sm">Expiry Alerts</p>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             {employees.filter(e => isExpiringSoon(e.licenseExpiry)).map(e => (
-              <p key={`lic-${e.id}`} className="text-xs text-amber-700">⚠ {e.name}'s license expires {e.licenseExpiry}</p>
+              <div key={`lic-${e.id}`} className="flex items-center gap-2 text-xs text-amber-700 bg-white/50 p-2 rounded-lg border border-amber-100/50">
+                <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span><span className="font-bold">{e.name}</span>'s license expires <span className="font-mono">{e.licenseExpiry}</span></span>
+              </div>
             ))}
             {employees.filter(e => isExpiringSoon(e.visaExpiry)).map(e => (
-              <p key={`vis-${e.id}`} className="text-xs text-amber-700">⚠ {e.name}'s visa expires {e.visaExpiry}</p>
+              <div key={`vis-${e.id}`} className="flex items-center gap-2 text-xs text-amber-700 bg-white/50 p-2 rounded-lg border border-amber-100/50">
+                <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span><span className="font-bold">{e.name}</span>'s visa expires <span className="font-mono">{e.visaExpiry}</span></span>
+              </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Table */}
-      <div className="card p-0 overflow-hidden">
-        <div className="table-wrapper">
+      {/* Desktop View: Table */}
+      <div className="hidden md:block card p-0 overflow-hidden shadow-sm border-gray-100">
+        <div className="table-container">
           <table className="table">
             <thead>
-              <tr>
-                <th>Name</th>
-                <th>ID Number</th>
-                <th>Job Title</th>
-                <th>Role</th>
-                <th>License Expiry</th>
-                <th>Visa Expiry</th>
-                <th>Start Date</th>
-                <th>Actions</th>
+              <tr className="bg-gray-50/50">
+                <th className="px-6 py-4">Employee Name</th>
+                <th className="hidden lg:table-cell px-6 py-4">ID Number</th>
+                <th className="px-6 py-4">Job Title</th>
+                <th className="px-6 py-4">Role</th>
+                <th className="hidden xl:table-cell px-6 py-4">Expiries</th>
+                <th className="hidden lg:table-cell px-6 py-4">Joined</th>
+                <th className="px-6 py-4 text-center">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-50 text-sm">
               {employees.map(e => (
-                <tr key={e.id}>
-                  <td className="font-medium text-gray-800">{e.name}</td>
-                  <td className="font-mono text-xs text-primary">{e.idNumber}</td>
-                  <td className="text-gray-600">{e.jobTitle}</td>
-                  <td>
-                    <span className={`badge text-xs capitalize ${ROLE_COLORS[e.role] || 'badge-gray'}`}>{e.role}</span>
+                <tr key={e.id} className="hover:bg-gray-50/30 transition-colors">
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-primary/5 flex items-center justify-center text-primary font-bold text-xs shadow-inner">
+                        {e.name.charAt(0)}
+                      </div>
+                      <p className="font-bold text-gray-800 tracking-tight">{e.name}</p>
+                    </div>
                   </td>
-                  <td>
-                    <span className={isExpiringSoon(e.licenseExpiry) ? 'text-warning font-medium text-xs' : 'text-gray-500 text-xs'}>
-                      {e.licenseExpiry} {isExpiringSoon(e.licenseExpiry) && '⚠'}
+                  <td className="hidden lg:table-cell px-6 py-4 font-mono text-[11px] text-gray-400">{e.idNumber}</td>
+                  <td className="px-6 py-4 text-gray-600 font-medium">{e.jobTitle}</td>
+                  <td className="px-6 py-4">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${ROLE_COLORS[e.role] || 'bg-gray-100 text-gray-600'}`}>
+                      {e.role}
                     </span>
                   </td>
-                  <td>
-                    <span className={isExpiringSoon(e.visaExpiry) ? 'text-warning font-medium text-xs' : 'text-gray-500 text-xs'}>
-                      {e.visaExpiry} {isExpiringSoon(e.visaExpiry) && '⚠'}
-                    </span>
+                  <td className="hidden xl:table-cell px-6 py-4">
+                    <div className="space-y-1">
+                      <p className={`text-[10px] font-bold ${isExpiringSoon(e.licenseExpiry) ? 'text-rose-500' : 'text-gray-400'}`}>LIC: {e.licenseExpiry}</p>
+                      <p className={`text-[10px] font-bold ${isExpiringSoon(e.visaExpiry) ? 'text-rose-500' : 'text-gray-400'}`}>VIS: {e.visaExpiry}</p>
+                    </div>
                   </td>
-                  <td className="text-gray-500 text-xs">{e.startDate}</td>
-                  <td>
-                    <div className="flex gap-1">
-                      <button onClick={() => { setEditItem(e); setModal('edit'); }} className="btn-icon w-7 h-7 rounded-lg text-gray-500 hover:text-secondary hover:bg-blue-50">
-                        <Edit2 size={13} />
+                  <td className="hidden lg:table-cell px-6 py-4 text-xs text-gray-400">{e.startDate}</td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center justify-center gap-1">
+                      <button onClick={() => { setEditItem(e); setModal('edit'); }} className="p-2 rounded-xl text-gray-400 hover:text-secondary hover:bg-orange-50 transition-all">
+                        <Edit2 size={15} />
                       </button>
-                      <button onClick={() => setEmployees(prev => prev.filter(ee => ee.id !== e.id))} className="btn-icon w-7 h-7 rounded-lg text-gray-500 hover:text-danger hover:bg-red-50">
-                        <Trash2 size={13} />
+                      <button onClick={() => setConfirmDelete(e.id)} className="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50 transition-all">
+                        <Trash2 size={15} />
                       </button>
                     </div>
                   </td>
@@ -174,6 +259,65 @@ export default function Employees() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile View: Card List */}
+      <div className="md:hidden space-y-4">
+        {employees.map(e => (
+          <div key={e.id} className="card p-4 space-y-4 relative group active:scale-[0.98] transition-all duration-150 border-gray-100 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
+                  {e.name.charAt(0)}
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-800 text-sm leading-tight">{e.name}</h3>
+                  <p className="text-[10px] text-gray-400 font-mono mt-0.5">{e.idNumber}</p>
+                </div>
+              </div>
+              <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-widest ${ROLE_COLORS[e.role] || 'bg-gray-100 text-gray-600'}`}>
+                {e.role}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 pb-2 border-b border-gray-50">
+              <div className="space-y-0.5">
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Job Title</p>
+                <p className="text-xs font-bold text-gray-700">{e.jobTitle}</p>
+              </div>
+              <div className="space-y-0.5 text-right">
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Joined</p>
+                <p className="text-xs font-bold text-gray-700">{e.startDate}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                {(isExpiringSoon(e.licenseExpiry) || isExpiringSoon(e.visaExpiry)) && (
+                   <div className="flex flex-wrap gap-2">
+                     {isExpiringSoon(e.licenseExpiry) && <span className="text-[9px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded flex items-center gap-1"><AlertCircle size={10} /> LIC: {e.licenseExpiry}</span>}
+                     {isExpiringSoon(e.visaExpiry) && <span className="text-[9px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded flex items-center gap-1"><AlertCircle size={10} /> VIS: {e.visaExpiry}</span>}
+                   </div>
+                )}
+                {!isExpiringSoon(e.licenseExpiry) && !isExpiringSoon(e.visaExpiry) && (
+                  <p className="text-[10px] text-gray-400 flex items-center gap-1"><CheckCircle size={10} className="text-emerald-500" /> All credentials valid</p>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => { setEditItem(e); setModal('edit'); }} className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition-all">
+                  <Edit2 size={16} />
+                </button>
+                <button onClick={() => setConfirmDelete(e.id)} className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center hover:bg-rose-100 transition-all">
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </div>
+            
+            <div className="absolute right-0 bottom-0 p-1 opacity-[0.03] pointer-events-none group-hover:opacity-[0.08] transition-opacity">
+               <Users size={60} />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
