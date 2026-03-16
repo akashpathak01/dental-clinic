@@ -40,7 +40,7 @@ function Sidebar({ collapsed, onToggle }) {
         </div>
         {!collapsed && (
           <div className="animate-fade-in">
-            <p className="text-white font-bold text-sm font-heading">DentalERP</p>
+            {/* <p className="text-white font-bold text-sm font-heading">DentalERP</p> */}
             <p className="text-slate-400 text-[10px] leading-tight">Dr. Talal Al-Alawi Dental Center</p>
           </div>
         )}

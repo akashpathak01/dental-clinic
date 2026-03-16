@@ -56,7 +56,7 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-lg shadow-primary/30 mb-4 overflow-hidden">
             <img src={clinicLogo} alt="Clinic Logo" className="w-full h-full object-cover" />
           </div>
-          <h1 className="text-3xl font-bold text-white font-heading">DentalERP</h1>
+          {/* <h1 className="text-3xl font-bold text-white font-heading">DentalERP</h1> */}
           <p className="text-slate-400 text-sm mt-1">Dr. Talal Al-Alawi Dental Center</p>
         </div>
 
