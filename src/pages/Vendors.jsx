@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { VENDORS as INITIAL_VENDORS } from '../data/mockData';
-import { Plus, Edit2, Trash2, Store, Phone, Mail, Tag, X, Download, Upload } from 'lucide-react';
+import { Plus, Search, Filter, Download, Eye, Edit2, Trash2, Mail, Phone, MapPin, Globe, X, Upload, Store, Tag, CheckCircle } from 'lucide-react';
+import ConfirmModal from '../components/ConfirmModal';
+import { exportToCSV } from '../utils/exportUtils';
+import { useRef } from 'react';
 
 const CATEGORIES = ['Medical Supplies', 'Equipment', 'Cleaning', 'Utilities', 'Others'];
 
@@ -56,7 +59,11 @@ export default function Vendors() {
   const [vendors, setVendors] = useState(INITIAL_VENDORS);
   const [modal, setModal] = useState(null);
   const [editItem, setEditItem] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null);
   const [catFilter, setCatFilter] = useState('All');
+  const [importing, setImporting] = useState(false);
+  const [showImportSuccess, setShowImportSuccess] = useState(false);
+  const fileInputRef = useRef(null);
 
   const filtered = vendors.filter(v => catFilter === 'All' || v.category === catFilter);
 
@@ -66,22 +73,86 @@ export default function Vendors() {
     } else {
       setVendors(prev => [...prev, { ...form, id: Date.now() }]);
     }
-    setModal(null); setEditItem(null);
+    setModal(null);
+    setEditItem(null);
+  };
+
+  const deleteVendor = () => {
+    if (confirmDelete) {
+      setVendors(prev => prev.filter(v => v.id !== confirmDelete));
+      setConfirmDelete(null);
+    }
+  };
+
+  const handleExport = () => {
+    exportToCSV(vendors, 'Vendors_Report');
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImporting(true);
+      setTimeout(() => {
+        setImporting(false);
+        setShowImportSuccess(true);
+        e.target.value = '';
+      }, 1500);
+    }
   };
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {(modal || editItem) && <VendorModal item={editItem} onClose={() => { setModal(null); setEditItem(null); }} onSave={handleSave} />}
+      {(modal === 'add' || editItem) && (
+        <VendorModal item={editItem} onClose={() => { setModal(null); setEditItem(null); }} onSave={handleSave} />
+      )}
+      <ConfirmModal 
+        isOpen={!!confirmDelete}
+        title="Remove Vendor?"
+        message="Are you sure you want to remove this vendor from your database?"
+        onConfirm={deleteVendor}
+        onCancel={() => setConfirmDelete(null)}
+      />
 
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="section-title">Vendors</h1>
-          <p className="section-subtitle">{vendors.length} vendors registered</p>
+      <ConfirmModal 
+        isOpen={showImportSuccess}
+        title="Vendors Imported"
+        message="Your vendor database has been successfully updated with the imported data."
+        onConfirm={() => setShowImportSuccess(false)}
+        confirmText="Done"
+        showCancel={false}
+      />
+
+      {importing && (
+        <div className="fixed inset-0 z-[200] bg-white/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-bold text-primary animate-pulse uppercase tracking-widest text-center">Importing Vendors...</p>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button className="btn-ghost btn-sm"><Upload size={14} /> Import</button>
-          <button className="btn-ghost btn-sm"><Download size={14} /> Export</button>
-          <button onClick={() => setModal('add')} className="btn-primary"><Plus size={15} /> Add Vendor</button>
+      )}
+
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        className="hidden" 
+        accept=".csv,.xlsx,.xls"
+      />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="section-title text-xl md:text-2xl">Vendors</h1>
+          <p className="section-subtitle text-xs md:text-sm">{vendors.length} vendors registered</p>
+        </div>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+          <button onClick={handleImportClick} className="btn-ghost btn-sm justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0"><Upload size={14} /> Import</button>
+          <button onClick={handleExport} className="btn-ghost btn-sm justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0"><Download size={14} /> Export</button>
+          <button onClick={() => setModal('add')} className="btn-primary col-span-2 sm:w-auto justify-center py-2 text-xs md:text-sm">
+            <Plus size={16} /> Add Lab
+          </button>
         </div>
       </div>
 
@@ -103,12 +174,12 @@ export default function Vendors() {
                 <Store size={18} className="text-white" />
               </div>
               <div className="flex gap-1">
-                <button onClick={() => { setEditItem(v); setModal('edit'); }} className="btn-icon w-7 h-7 rounded-lg text-gray-400 hover:text-secondary hover:bg-blue-50">
-                  <Edit2 size={13} />
-                </button>
-                <button onClick={() => setVendors(prev => prev.filter(vv => vv.id !== v.id))} className="btn-icon w-7 h-7 rounded-lg text-gray-400 hover:text-danger hover:bg-red-50">
-                  <Trash2 size={13} />
-                </button>
+                        <button onClick={() => { setEditItem(v); setModal('edit'); }} className="btn-icon w-8 h-8 rounded-xl text-gray-400 hover:text-secondary hover:bg-orange-50">
+                          <Edit2 size={14} />
+                        </button>
+                        <button onClick={() => setConfirmDelete(v.id)} className="btn-icon w-8 h-8 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50">
+                          <Trash2 size={14} />
+                        </button>
               </div>
             </div>
             <h3 className="font-semibold text-gray-800 mb-2">{v.name}</h3>

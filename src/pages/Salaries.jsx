@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
-import { Wallet, Plus, Search, DollarSign, Users, Download, Eye } from 'lucide-react';
+import { Wallet, Plus, Search, DollarSign, Users, Download, Eye, Upload, CheckCircle } from 'lucide-react';
 import { EMPLOYEES } from '../data/mockData';
+import { exportToCSV } from '../utils/exportUtils';
+import { useRef } from 'react';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function Salaries() {
   const [search, setSearch] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [showImportSuccess, setShowImportSuccess] = useState(false);
+  const fileInputRef = useRef(null);
   
   // Mock salary data based on employees
   const salaryData = EMPLOYEES.map(emp => ({
@@ -23,24 +29,73 @@ export default function Salaries() {
     s.title.toLowerCase().includes(search.toLowerCase())
   );
 
+  const handleExport = () => {
+    exportToCSV(salaryData, 'Payroll_March_2026');
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImporting(true);
+      setTimeout(() => {
+        setImporting(false);
+        setShowImportSuccess(true);
+        e.target.value = '';
+      }, 1500);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="section-title">Salaries & Payroll</h1>
-          <p className="section-subtitle">Manage employee compensation and payment statuses</p>
+          <h1 className="section-title text-xl md:text-2xl">Salaries & Payroll</h1>
+          <p className="section-subtitle text-xs md:text-sm">Manage employee compensation and payment statuses</p>
         </div>
-        <div className="flex gap-2">
-          <button className="btn-outline gap-2">
-            <Download size={15} /> Export Payroll
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <button onClick={handleImportClick} className="btn-outline gap-2 flex-1 sm:flex-none justify-center py-2 text-sm border-gray-200">
+            <Upload size={15} /> Import
           </button>
-          <button className="btn-primary gap-2">
+          <button onClick={handleExport} className="btn-outline gap-2 flex-1 sm:flex-none justify-center py-2 text-sm border-gray-200">
+            <Download size={15} /> Export
+          </button>
+          <button className="btn-primary gap-2 flex-1 sm:flex-none justify-center py-2 text-sm">
             <Plus size={15} /> Process Payroll
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <ConfirmModal 
+        isOpen={showImportSuccess}
+        title="Payroll Sync Successful"
+        message="Employee salary records have been successfully updated and synchronized."
+        onConfirm={() => setShowImportSuccess(false)}
+        confirmText="Excellent"
+        showCancel={false}
+      />
+
+      {importing && (
+        <div className="fixed inset-0 z-[200] bg-white/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-bold text-primary animate-pulse uppercase tracking-widest">Processing Payroll Data...</p>
+          </div>
+        </div>
+      )}
+
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        className="hidden" 
+        accept=".csv,.xlsx,.xls"
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="card bg-gradient-to-br from-primary to-teal-400 text-white border-none">
           <p className="text-xs font-medium opacity-80 mb-1">Total Monthly Payroll</p>
           <p className="text-2xl font-bold font-heading">SAR 82,500</p>
@@ -72,28 +127,28 @@ export default function Salaries() {
         </div>
       </div>
 
-      <div className="card">
+      <div className="card px-4 py-4 md:px-6">
         <div className="flex items-center justify-between mb-4">
-          <div className="relative w-full max-w-xs">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 w-full sm:max-w-xs focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
+            <Search size={16} className="text-gray-400 shrink-0" />
             <input 
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search employee..." 
-              className="input pl-9 text-xs" 
+              className="w-full bg-transparent border-none outline-none focus:ring-0 text-sm p-0" 
             />
           </div>
         </div>
 
-        <div className="table-wrapper">
+        <div className="overflow-x-auto scrollbar-hide">
           <table className="table">
             <thead>
               <tr>
                 <th>Employee</th>
-                <th>Role</th>
+                <th className="hidden lg:table-cell">Role</th>
                 <th>Base Salary</th>
-                <th>Allowances</th>
-                <th>Deductions</th>
+                <th className="hidden sm:table-cell">Allowances</th>
+                <th className="hidden sm:table-cell">Deductions</th>
                 <th>Net Pay</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -106,12 +161,12 @@ export default function Salaries() {
                     <p className="text-xs font-bold text-gray-800">{s.name}</p>
                     <p className="text-[10px] text-gray-500">{s.title}</p>
                   </td>
-                  <td><span className="badge badge-gray capitalize">{s.role}</span></td>
+                  <td className="hidden lg:table-cell"><span className="badge badge-gray capitalize text-[10px]">{s.role}</span></td>
                   <td className="text-xs font-medium">SAR {s.baseSalary.toLocaleString()}</td>
-                  <td className="text-xs font-medium text-success">+ SAR {s.allowances.toLocaleString()}</td>
-                  <td className="text-xs font-medium text-danger">- SAR {s.deductions.toLocaleString()}</td>
-                  <td className="text-xs font-bold text-gray-800">SAR {(s.baseSalary + s.allowances - s.deductions).toLocaleString()}</td>
-                  <td><span className="badge badge-success">Paid</span></td>
+                  <td className="text-xs font-medium text-success hidden sm:table-cell">+ SAR {s.allowances.toLocaleString()}</td>
+                  <td className="text-xs font-medium text-danger hidden sm:table-cell">- SAR {s.deductions.toLocaleString()}</td>
+                  <td className="text-xs font-bold text-gray-800 whitespace-nowrap">SAR {(s.baseSalary + s.allowances - s.deductions).toLocaleString()}</td>
+                  <td><span className="badge badge-success text-[10px]">Paid</span></td>
                   <td>
                     <button className="btn-icon w-8 h-8 rounded-lg hover:bg-slate-50">
                       <Eye size={14} className="text-slate-400" />

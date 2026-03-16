@@ -6,24 +6,24 @@ import { REVENUE_DATA, PROSTHESIS_STATS } from '../data/mockData';
 export default function Reports() {
   const reports = [
     { title: 'Monthly Revenue Report', date: 'March 2026', type: 'Financial', icon: TrendingUp, color: 'text-primary', bg: 'bg-primary-50' },
-    { title: 'Laboratory Case Analytics', date: 'Q1 2026', type: 'Operational', icon: BarChart3, color: 'text-secondary', bg: 'bg-blue-50' },
+    { title: 'Laboratory Case Analytics', date: 'Q1 2026', type: 'Operational', icon: BarChart3, color: 'text-secondary', bg: 'bg-orange-50' },
     { title: 'Employee Performance', date: 'March 2026', type: 'HR', icon: FileText, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-    { title: 'Expense Breakdown', date: 'March 2026', type: 'Financial', icon: PieChartIcon, color: 'text-amber-500', bg: 'bg-amber-50' },
+    { title: 'Expense Breakdown', date: 'March 2026', type: 'Financial', icon: PieChartIcon, color: 'text-secondary', bg: 'bg-orange-50' },
   ];
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="section-title">Reports & Analytics</h1>
-          <p className="section-subtitle">Generate and download clinic performance reports</p>
+          <h1 className="section-title text-xl md:text-2xl">Reports & Analytics</h1>
+          <p className="section-subtitle text-xs md:text-sm">Generate and download clinic performance reports</p>
         </div>
-        <button className="btn-primary">
+        <button className="btn-primary w-full sm:w-auto justify-center py-2 text-sm">
           <Download size={15} /> Export All Data
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {reports.map((report, i) => (
           <div key={i} className="card card-hover cursor-pointer group">
             <div className={`w-12 h-12 rounded-xl ${report.bg} flex items-center justify-center mb-4 transition-transform group-hover:scale-110`}>
@@ -53,8 +53,8 @@ export default function Reports() {
                 contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
               />
               <Legend verticalAlign="top" align="right" iconType="circle" />
-              <Line type="monotone" dataKey="revenue" stroke="#0EA5A4" strokeWidth={3} dot={{ r: 4, fill: '#0EA5A4' }} activeDot={{ r: 6 }} />
-              <Line type="monotone" dataKey="expenses" stroke="#3B82F6" strokeWidth={3} dot={{ r: 4, fill: '#3B82F6' }} activeDot={{ r: 6 }} />
+              <Line type="monotone" dataKey="revenue" stroke="#2F5D90" strokeWidth={3} dot={{ r: 4, fill: '#2F5D90' }} activeDot={{ r: 6 }} />
+              <Line type="monotone" dataKey="expenses" stroke="#F58220" strokeWidth={3} dot={{ r: 4, fill: '#F58220' }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -73,7 +73,7 @@ export default function Reports() {
                 contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                 cursor={{ fill: '#f8fafc' }}
               />
-              <Bar dataKey="value" fill="#0EA5A4" radius={[4, 4, 0, 0]} barSize={40} />
+              <Bar dataKey="value" fill="#2F5D90" radius={[4, 4, 0, 0]} barSize={40} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -49,19 +49,19 @@ export default function Financials() {
     <div className="space-y-5 animate-fade-in">
       {modal && <EntryModal title={modal} onClose={() => setModal(null)} />}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="section-title">Financial Module</h1>
-          <p className="section-subtitle">Revenue, expenses & profit analysis</p>
+          <h1 className="section-title text-xl md:text-2xl">Financial Module</h1>
+          <p className="section-subtitle text-xs md:text-sm">Revenue, expenses & profit analysis</p>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => setModal('Add Revenue Entry')} className="btn-primary"><Plus size={15} /> Revenue</button>
-          <button onClick={() => setModal('Add Salary Entry')} className="btn-outline"><Plus size={15} /> Salary</button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <button onClick={() => setModal('Add Revenue Entry')} className="btn-primary flex-1 sm:flex-none justify-center py-2 text-sm"><Plus size={15} /> Revenue</button>
+          <button onClick={() => setModal('Add Salary Entry')} className="btn-outline flex-1 sm:flex-none justify-center py-2 text-sm"><Plus size={15} /> Salary</button>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="card card-hover relative overflow-hidden">
           <div className="flex items-start justify-between">
             <div>
@@ -102,10 +102,13 @@ export default function Financials() {
       {/* Profit formula */}
       <div className="card bg-gradient-card border border-primary/10">
         <p className="text-sm text-gray-600 font-medium mb-1">Profit Calculation</p>
-        <p className="text-xs text-gray-500">
-          Profit = Revenue − Expenses − Salaries &nbsp;|&nbsp;
-          <span className="font-mono text-primary">{latestMonth.revenue.toLocaleString()} − {latestMonth.expenses.toLocaleString()} − {latestMonth.salaries.toLocaleString()} = <strong>{profit.toLocaleString()} SAR</strong></span>
-        </p>
+        <div className="text-xs text-gray-500 flex flex-wrap items-center gap-y-1">
+          <span className="whitespace-nowrap">Profit = Revenue − Expenses − Salaries</span>
+          <span className="hidden sm:inline mx-2 text-gray-300">|</span>
+          <div className="font-mono text-primary break-all sm:break-normal">
+            {latestMonth.revenue.toLocaleString()} − {latestMonth.expenses.toLocaleString()} − {latestMonth.salaries.toLocaleString()} = <strong className="text-primary-700">{profit.toLocaleString()} SAR</strong>
+          </div>
+        </div>
       </div>
 
       {/* Charts */}
@@ -113,19 +116,19 @@ export default function Financials() {
         <div className="card">
           <h3 className="font-semibold text-gray-800 text-sm mb-1">Revenue Trend</h3>
           <p className="text-xs text-gray-500 mb-4">Last 6 months</p>
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={window.innerWidth < 640 ? 180 : 220}>
             <AreaChart data={REVENUE_DATA} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="fin-rev" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0EA5A4" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#0EA5A4" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#2F5D90" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#2F5D90" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
-              <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-              <Area type="monotone" dataKey="revenue" stroke="#0EA5A4" strokeWidth={2.5} fill="url(#fin-rev)" name="Revenue" />
+              <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
+              <Tooltip contentStyle={{ borderRadius: 12, fontSize: 11 }} />
+              <Area type="monotone" dataKey="revenue" stroke="#2F5D90" strokeWidth={2.5} fill="url(#fin-rev)" name="Revenue" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -133,12 +136,12 @@ export default function Financials() {
         <div className="card">
           <h3 className="font-semibold text-gray-800 text-sm mb-1">Profit Graph</h3>
           <p className="text-xs text-gray-500 mb-4">Net profit after all deductions</p>
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={window.innerWidth < 640 ? 180 : 220}>
             <LineChart data={profitData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
-              <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+              <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
+              <Tooltip contentStyle={{ borderRadius: 12, fontSize: 11 }} />
               <Line type="monotone" dataKey="profit" stroke="#10B981" strokeWidth={2.5} dot={{ fill: '#10B981', r: 4 }} name="Profit" />
             </LineChart>
           </ResponsiveContainer>
@@ -155,9 +158,9 @@ export default function Financials() {
             <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
             <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} formatter={v => `SAR ${v.toLocaleString()}`} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="revenue" fill="#0EA5A4" radius={[4, 4, 0, 0]} name="Revenue" />
+            <Bar dataKey="revenue" fill="#2F5D90" radius={[4, 4, 0, 0]} name="Revenue" />
             <Bar dataKey="expenses" fill="#EF4444" radius={[4, 4, 0, 0]} name="Expenses" />
-            <Bar dataKey="salaries" fill="#F59E0B" radius={[4, 4, 0, 0]} name="Salaries" />
+            <Bar dataKey="salaries" fill="#F58220" radius={[4, 4, 0, 0]} name="Salaries" />
           </BarChart>
         </ResponsiveContainer>
       </div>

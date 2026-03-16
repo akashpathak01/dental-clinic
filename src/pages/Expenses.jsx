@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { EXPENSES as INITIAL_EXPENSES, VENDORS } from '../data/mockData';
-import { Plus, Trash2, Edit2, Search, X } from 'lucide-react';
+import { Calendar, User, Hash, CreditCard, Tag, AlertCircle, Trash2, Edit2, Search, X, Upload, Download, Plus, FileText, CheckCircle } from 'lucide-react';
+import ConfirmModal from '../components/ConfirmModal';
+import { exportToCSV } from '../utils/exportUtils';
+import { useRef } from 'react';
 
 const VENDOR_CATEGORIES = ['Medical Supplies', 'Equipment', 'Cleaning', 'Utilities', 'Others'];
 
@@ -13,71 +16,174 @@ function ExpenseModal({ item, onClose, onSave }) {
     amount: '',
     paymentStatus: 'Unpaid',
   });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (onSave) onSave(form);
+  };
+
   const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-bold text-gray-800">{item ? 'Edit Expense' : 'Add Expense'}</h2>
-          <button onClick={onClose} className="btn-icon text-gray-400"><X size={18} /></button>
-        </div>
-        <div className="px-6 py-4 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="input-label">Date *</label>
-              <input type="date" value={form.date} onChange={e => update('date', e.target.value)} className="input" />
+    <div className="modal-overlay z-[100]" onClick={onClose}>
+      <div className="modal-content max-w-2xl bg-white overflow-hidden shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className="bg-gradient-header px-6 py-5 flex items-center justify-between text-white border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-soft">
+              <CreditCard size={20} />
             </div>
             <div>
-              <label className="input-label">Invoice Number</label>
-              <input value={form.invoiceNumber} onChange={e => update('invoiceNumber', e.target.value)} placeholder="INV-2026-001" className="input" />
-            </div>
-            <div>
-              <label className="input-label">Vendor Category *</label>
-              <select value={form.vendorCategory} onChange={e => update('vendorCategory', e.target.value)} className="select">
-                <option value="">Select category...</option>
-                {VENDOR_CATEGORIES.map(c => <option key={c}>{c}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="input-label">Vendor *</label>
-              <select value={form.vendor} onChange={e => update('vendor', e.target.value)} className="select">
-                <option value="">Select vendor...</option>
-                {VENDORS.map(v => <option key={v.id}>{v.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="input-label">Amount (SAR) *</label>
-              <input type="number" value={form.amount} onChange={e => update('amount', e.target.value)} placeholder="0.00" className="input" />
-            </div>
-            <div>
-              <label className="input-label">Payment Status</label>
-              <select value={form.paymentStatus} onChange={e => update('paymentStatus', e.target.value)} className="select">
-                <option>Unpaid</option>
-                <option>Paid</option>
-              </select>
+              <h2 className="font-bold text-lg leading-tight">{item ? 'Edit Expense Record' : 'Record New Expense'}</h2>
+              <p className="text-[10px] text-white/80 uppercase tracking-widest font-bold">Financial Management</p>
             </div>
           </div>
-        </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-          <button onClick={onClose} className="btn-ghost">Cancel</button>
-          <button onClick={() => onSave && onSave(form)} className="btn-primary">
-            {item ? 'Save Changes' : 'Add Expense'}
+          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/70 hover:text-white">
+            <X size={20} />
           </button>
         </div>
+
+        <form onSubmit={handleSubmit} className="p-0">
+          <div className="p-6 space-y-6">
+            {/* Transaction Details Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-l-4 border-primary pl-3">
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Transaction Details</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                    <Calendar size={13} className="text-primary" /> Expense Date
+                  </label>
+                  <input 
+                    type="date" 
+                    required
+                    value={form.date} 
+                    onChange={e => update('date', e.target.value)} 
+                    className="input w-full bg-gray-50/50" 
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                    <FileText size={13} className="text-secondary" /> Invoice Number
+                  </label>
+                  <input 
+                    value={form.invoiceNumber} 
+                    onChange={e => update('invoiceNumber', e.target.value)} 
+                    placeholder="e.g. INV-2026-001" 
+                    className="input w-full font-mono bg-gray-50/50" 
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Vendor Information Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-l-4 border-secondary pl-3">
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Vendor Information</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                    <Tag size={13} className="text-indigo-500" /> Category
+                  </label>
+                  <select 
+                    required
+                    value={form.vendorCategory} 
+                    onChange={e => update('vendorCategory', e.target.value)} 
+                    className="select w-full bg-gray-50/50"
+                  >
+                    <option value="">Select category...</option>
+                    {VENDOR_CATEGORIES.map(c => <option key={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                    <User size={13} className="text-emerald-500" /> Vendor Name
+                  </label>
+                  <select 
+                    required
+                    value={form.vendor} 
+                    onChange={e => update('vendor', e.target.value)} 
+                    className="select w-full bg-gray-50/50"
+                  >
+                    <option value="">Select vendor...</option>
+                    {VENDORS.map(v => <option key={v.id}>{v.name}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Payment Summary Section */}
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 flex flex-col md:flex-row gap-6">
+              <div className="flex-1 space-y-1.5 focus-within:z-10">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  Amount (SAR)
+                </label>
+                <div className="flex items-center bg-white border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
+                  <span className="px-3 py-2.5 bg-gray-50/50 border-r border-gray-100 text-gray-400 font-bold text-xs shrink-0">SAR</span>
+                  <input 
+                    type="number" 
+                    required
+                    step="0.01"
+                    value={form.amount} 
+                    onChange={e => update('amount', e.target.value)} 
+                    placeholder="0.00" 
+                    className="w-full px-3 py-2.5 text-lg font-bold text-gray-800 bg-transparent border-none outline-none focus:ring-0" 
+                  />
+                </div>
+              </div>
+              <div className="flex-1 space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase">Payment Status</label>
+                <div className="flex gap-2 p-1 bg-white border border-gray-100 rounded-xl">
+                  {['Paid', 'Unpaid'].map(status => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => update('paymentStatus', status)}
+                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        form.paymentStatus === status 
+                          ? status === 'Paid' ? 'bg-emerald-500 text-white shadow-md' : 'bg-rose-500 text-white shadow-md'
+                          : 'text-gray-400 hover:bg-gray-50'
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-6 py-5 bg-gray-50 border-t border-gray-100 flex gap-3">
+            <button type="button" onClick={onClose} className="btn-ghost flex-1 py-3 text-sm rounded-2xl">Discard</button>
+            <button type="submit" className="btn-primary flex-[2] py-3 text-sm rounded-2xl shadow-lg shadow-primary/20">
+              {item ? 'Update Expense' : 'Confirm Expense'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
 }
 
 export default function Expenses() {
+  console.log('--- EXPENSES_MODULE_LOADED_V1 ---');
   const [expenses, setExpenses] = useState(INITIAL_EXPENSES);
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null); // null | 'add' | expense_obj
   const [editItem, setEditItem] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [showImportSuccess, setShowImportSuccess] = useState(false);
+  const fileInputRef = useRef(null);
 
   const filtered = expenses.filter(e =>
-    !search || e.vendor.toLowerCase().includes(search.toLowerCase()) ||
-    e.invoiceNumber.toLowerCase().includes(search.toLowerCase())
+    !search || 
+    (e.vendor && e.vendor.toLowerCase().includes(search.toLowerCase())) ||
+    (e.invoiceNumber && e.invoiceNumber.toLowerCase().includes(search.toLowerCase()))
   );
 
   const totalUnpaid = expenses.filter(e => e.paymentStatus === 'Unpaid').reduce((a, e) => a + e.amount, 0);
@@ -93,75 +199,170 @@ export default function Expenses() {
     setEditItem(null);
   };
 
+  const deleteExpense = () => {
+    if (confirmDelete) {
+      setExpenses(prev => prev.filter(ex => ex.id !== confirmDelete));
+      setConfirmDelete(null);
+    }
+  };
+
+  const handleExport = () => {
+    exportToCSV(expenses, 'Expenses_Report');
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImporting(true);
+      // Mock processing delay
+      setTimeout(() => {
+        setImporting(false);
+        setShowImportSuccess(true);
+        e.target.value = ''; // Reset input
+      }, 1500);
+    }
+  };
+
   return (
     <div className="space-y-5 animate-fade-in">
       {(modal === 'add' || editItem) && (
         <ExpenseModal item={editItem} onClose={() => { setModal(null); setEditItem(null); }} onSave={handleSave} />
       )}
+      <ConfirmModal 
+        isOpen={!!confirmDelete}
+        title="Remove Expense?"
+        message="Are you sure you want to delete this expense record? This will affect your financial reports."
+        onConfirm={deleteExpense}
+        onCancel={() => setConfirmDelete(null)}
+      />
 
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="section-title">Expenses</h1>
-          <p className="section-subtitle">{expenses.length} total expenses</p>
+      <ConfirmModal 
+        isOpen={showImportSuccess}
+        title="Import Successful"
+        message="Your expenses data has been processed and imported successfully into the system."
+        onConfirm={() => setShowImportSuccess(false)}
+        confirmText="Perfect"
+        showCancel={false}
+      />
+
+      {importing && (
+        <div className="fixed inset-0 z-[200] bg-white/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-bold text-primary animate-pulse uppercase tracking-widest">Processing Import...</p>
+          </div>
         </div>
-        <button onClick={() => setModal('add')} className="btn-primary"><Plus size={15} /> Add Expense</button>
+      )}
+
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        className="hidden" 
+        accept=".csv,.xlsx,.xls"
+      />
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="section-title text-xl md:text-2xl font-bold">Expenses</h1>
+          <p className="section-subtitle text-xs md:text-sm text-gray-400">{expenses.length} total records</p>
+        </div>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+          <button onClick={() => setModal('add')} className="btn-primary col-span-2 sm:w-auto order-first sm:order-last justify-center py-2.5 text-xs md:text-sm font-bold shadow-md shadow-primary/20">
+            <Plus size={18} /> Add Record
+          </button>
+          <button onClick={handleImportClick} className="btn-ghost btn-sm border border-gray-100 justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0">
+            <Upload size={14} /> Import
+          </button>
+          <button onClick={handleExport} className="btn-ghost btn-sm border border-gray-100 justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0">
+            <Download size={14} /> Export
+          </button>
+        </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="card text-center">
-          <p className="text-xs text-gray-500 mb-1">Total Expenses</p>
-          <p className="text-2xl font-bold text-gray-800 font-heading">SAR {(expenses.reduce((a,e)=>a+e.amount,0)/1000).toFixed(1)}K</p>
-        </div>
-        <div className="card text-center">
-          <p className="text-xs text-gray-500 mb-1">Paid</p>
-          <p className="text-2xl font-bold text-success font-heading">SAR {(totalPaid/1000).toFixed(1)}K</p>
-        </div>
-        <div className="card text-center">
-          <p className="text-xs text-gray-500 mb-1">Unpaid</p>
-          <p className="text-2xl font-bold text-danger font-heading">SAR {(totalUnpaid/1000).toFixed(1)}K</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 overflow-x-auto pb-1 scrollbar-hide">
+        {[
+          { label: 'Total Volume', value: (expenses.reduce((a,e)=>a+e.amount,0)/1000).toFixed(1), color: 'text-gray-800' },
+          { label: 'Settled', value: (totalPaid/1000).toFixed(1), color: 'text-emerald-500' },
+          { label: 'Outstanding', value: (totalUnpaid/1000).toFixed(1), color: 'text-rose-500' }
+        ].map((stat, i) => (
+          <div key={i} className="card p-4 text-center sm:text-left min-w-[140px] flex-shrink-0 sm:flex-shrink">
+            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">{stat.label}</p>
+            <p className={`text-xl md:text-2xl font-bold ${stat.color} font-heading`}>
+              <span className="text-[10px] text-gray-300 mr-1">SAR</span>{stat.value}K
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Search & Filtering Area */}
+      <div className="card p-3 md:p-4">
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <div className="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-xl px-4 h-11 w-full sm:max-w-md focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all group">
+            <Search size={18} className="text-gray-300 group-focus-within:text-primary transition-colors shrink-0" />
+            <input 
+              value={search} 
+              onChange={e => setSearch(e.target.value)} 
+              placeholder="Filter by vendor or invoice..." 
+              className="w-full bg-transparent border-none outline-none focus:ring-0 text-sm font-medium text-gray-700 p-0 placeholder:text-gray-300" 
+            />
+          </div>
+          <div className="hidden sm:block">
+             <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total matched: {filtered.length}</span>
+          </div>
         </div>
       </div>
 
-      {/* Search */}
-      <div className="card">
-        <div className="relative max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search vendor or invoice..." className="input pl-9" />
-        </div>
-      </div>
-
-      {/* Table */}
-      <div className="card p-0 overflow-hidden">
-        <div className="table-wrapper">
+      {/* Desktop View: Table */}
+      <div className="hidden md:block card p-0 overflow-hidden shadow-sm border-gray-100">
+        <div className="table-container">
           <table className="table">
             <thead>
-              <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Vendor</th>
-                <th>Invoice #</th>
-                <th>Amount (SAR)</th>
-                <th>Status</th>
-                <th>Actions</th>
+              <tr className="bg-gray-50/50">
+                <th className="px-6 py-4">Transaction Date</th>
+                <th className="px-6 py-4">Financial Category</th>
+                <th className="px-6 py-4 text-left">Entity / Vendor</th>
+                <th className="hidden lg:table-cell px-6 py-4">Invoice #</th>
+                <th className="px-6 py-4 text-right">Amount (SAR)</th>
+                <th className="px-6 py-4 text-center">Status</th>
+                <th className="px-6 py-4 text-center">Manage</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-50">
               {filtered.map(e => (
-                <tr key={e.id}>
-                  <td className="text-gray-600 text-xs">{e.date}</td>
-                  <td><span className="badge badge-gray">{e.vendorCategory}</span></td>
-                  <td className="font-medium text-gray-800">{e.vendor}</td>
-                  <td className="font-mono text-xs text-primary">{e.invoiceNumber}</td>
-                  <td className="font-semibold text-gray-800">{e.amount.toLocaleString()}</td>
-                  <td><span className={`badge ${e.paymentStatus === 'Paid' ? 'badge-success' : 'badge-danger'}`}>{e.paymentStatus}</span></td>
-                  <td>
-                    <div className="flex gap-1">
-                      <button onClick={() => { setEditItem(e); setModal('edit'); }} className="btn-icon w-7 h-7 rounded-lg text-gray-500 hover:text-secondary hover:bg-blue-50">
-                        <Edit2 size={13} />
+                <tr key={e.id} className="hover:bg-gray-50/30 transition-colors group">
+                  <td className="px-6 py-4">
+                    <p className="text-xs font-bold text-gray-400">{e.date}</p>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-500 text-[10px] font-bold uppercase tracking-widest">{e.vendorCategory}</span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="text-sm font-bold text-gray-800 tracking-tight">{e.vendor}</p>
+                  </td>
+                  <td className="hidden lg:table-cell px-6 py-4">
+                    <p className="font-mono text-[11px] text-primary bg-primary/5 px-2 py-1 rounded-md inline-block border border-primary/10">{e.invoiceNumber}</p>
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <p className="text-sm font-bold text-gray-900">{e.amount.toLocaleString()}</p>
+                  </td>
+                  <td className="px-6 py-4 text-center">
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${e.paymentStatus === 'Paid' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}>
+                      {e.paymentStatus}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center justify-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                      <button onClick={() => { setEditItem(e); setModal('edit'); }} className="p-2 rounded-xl text-gray-400 hover:text-secondary hover:bg-orange-50 transition-all">
+                        <Edit2 size={15} />
                       </button>
-                      <button onClick={() => setExpenses(prev => prev.filter(ex => ex.id !== e.id))} className="btn-icon w-7 h-7 rounded-lg text-gray-500 hover:text-danger hover:bg-red-50">
-                        <Trash2 size={13} />
+                      <button onClick={() => setConfirmDelete(e.id)} className="p-2 rounded-xl text-gray-400 hover:text-rose-500 hover:bg-rose-50 transition-all">
+                        <Trash2 size={15} />
                       </button>
                     </div>
                   </td>
@@ -170,6 +371,44 @@ export default function Expenses() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile View: Card List */}
+      <div className="md:hidden space-y-4">
+        {filtered.map(e => (
+          <div key={e.id} className="card p-4 space-y-4 relative active:scale-[0.98] transition-all duration-150 border-gray-100 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div className="space-y-1">
+                <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">{e.vendorCategory}</span>
+                <h3 className="font-bold text-gray-800 text-sm leading-tight">{e.vendor}</h3>
+                <p className="text-[10px] text-gray-300 font-mono tracking-tighter">{e.invoiceNumber}</p>
+              </div>
+              <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${e.paymentStatus === 'Paid' ? 'border-emerald-100 text-emerald-600' : 'border-rose-100 text-rose-600'}`}>
+                {e.paymentStatus}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between py-2 border-y border-gray-50">
+               <div className="flex items-center gap-2">
+                 <Calendar size={12} className="text-gray-300" />
+                 <span className="text-[11px] font-bold text-gray-500">{e.date}</span>
+               </div>
+               <div className="text-right">
+                 <p className="text-xs text-gray-400 font-bold uppercase tracking-widest leading-none mb-1">Total</p>
+                 <p className="text-sm font-black text-gray-800"><span className="text-[10px] text-gray-300 mr-1">SAR</span>{e.amount.toLocaleString()}</p>
+               </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+                <button onClick={() => { setEditItem(e); setModal('edit'); }} className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition-all">
+                  <Edit2 size={16} />
+                </button>
+                <button onClick={() => setConfirmDelete(e.id)} className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center hover:bg-rose-100 transition-all">
+                  <Trash2 size={16} />
+                </button>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
