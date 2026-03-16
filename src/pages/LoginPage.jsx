@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Activity, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import clinicLogo from '../assets/clinic-logo.png';
 
 const DEMO_ACCOUNTS = [
   { role: 'Admin', email: 'admin@dental.com', color: 'bg-teal-500' },
@@ -52,11 +53,11 @@ export default function LoginPage() {
       <div className="relative z-10 w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8 animate-fade-in">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-teal shadow-lg shadow-primary/30 mb-4">
-            <Activity size={28} className="text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-lg shadow-primary/30 mb-4 overflow-hidden">
+            <img src={clinicLogo} alt="Clinic Logo" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-3xl font-bold text-white font-heading">DentalERP</h1>
-          <p className="text-slate-400 text-sm mt-1">Clinic Management System</p>
+          <p className="text-slate-400 text-sm mt-1">Dr. Talal Al-Alawi Dental Center</p>
         </div>
 
         {/* Login Card */}

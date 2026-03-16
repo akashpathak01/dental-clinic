@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_NAV, BRANCHES } from '../data/mockData';
 import * as Icons from 'lucide-react';
+import clinicLogo from '../assets/clinic-logo.png';
 
 const Icon = ({ name, size = 18, className = '' }) => {
   const LucideIcon = Icons[name];
@@ -34,13 +35,13 @@ function Sidebar({ collapsed, onToggle }) {
     >
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10">
-        <div className="w-9 h-9 rounded-xl bg-gradient-teal flex items-center justify-center flex-shrink-0">
-          <Icons.Activity size={18} className="text-white" />
+        <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <img src={clinicLogo} alt="Logo" className="w-full h-full object-cover" />
         </div>
         {!collapsed && (
           <div className="animate-fade-in">
             <p className="text-white font-bold text-sm font-heading">DentalERP</p>
-            <p className="text-slate-400 text-xs">Clinic Management</p>
+            <p className="text-slate-400 text-[10px] leading-tight">Dr. Talal Al-Alawi Dental Center</p>
           </div>
         )}
         <button
