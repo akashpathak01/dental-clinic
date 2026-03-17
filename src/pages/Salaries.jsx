@@ -1,14 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Wallet, Plus, Search, DollarSign, Users, Download, Eye, Upload, CheckCircle } from 'lucide-react';
 import { EMPLOYEES } from '../data/mockData';
 import { exportToCSV } from '../utils/exportUtils';
-import { useRef } from 'react';
 import ConfirmModal from '../components/ConfirmModal';
 
 export default function Salaries() {
   const [search, setSearch] = useState('');
   const [importing, setImporting] = useState(false);
   const [showImportSuccess, setShowImportSuccess] = useState(false);
+  
+  // States for Process Payroll
+  const [showProcessModal, setShowProcessModal] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [showProcessSuccess, setShowProcessSuccess] = useState(false);
+
   const fileInputRef = useRef(null);
   
   // Mock salary data based on employees
@@ -50,7 +55,7 @@ export default function Salaries() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 animate-fade-in relative">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="section-title text-xl md:text-2xl">Salaries & Payroll</h1>
@@ -63,7 +68,10 @@ export default function Salaries() {
           <button onClick={handleExport} className="btn-outline gap-2 flex-1 sm:flex-none justify-center py-2 text-sm border-gray-200">
             <Download size={15} /> Export
           </button>
-          <button className="btn-primary gap-2 flex-1 sm:flex-none justify-center py-2 text-sm">
+          <button 
+            onClick={() => setShowProcessModal(true)} 
+            className="btn-primary gap-2 flex-1 sm:flex-none justify-center py-2 text-sm"
+          >
             <Plus size={15} /> Process Payroll
           </button>
         </div>
@@ -74,15 +82,48 @@ export default function Salaries() {
         title="Payroll Sync Successful"
         message="Employee salary records have been successfully updated and synchronized."
         onConfirm={() => setShowImportSuccess(false)}
+        onCancel={() => setShowImportSuccess(false)}
         confirmText="Excellent"
-        showCancel={false}
+        cancelText="Close"
+        type="primary"
       />
 
-      {importing && (
+      <ConfirmModal 
+        isOpen={showProcessModal}
+        title="Process March 2026 Payroll"
+        message="Are you sure you want to process the payroll? Total amount to be transferred is SAR 82,500 for 12 employees."
+        onConfirm={() => {
+          setShowProcessModal(false);
+          setIsProcessing(true);
+          setTimeout(() => {
+            setIsProcessing(false);
+            setShowProcessSuccess(true);
+          }, 2500);
+        }}
+        onCancel={() => setShowProcessModal(false)}
+        confirmText="Confirm & Process"
+        cancelText="Cancel"
+        type="primary"
+      />
+
+      <ConfirmModal 
+        isOpen={showProcessSuccess}
+        title="Payroll Processed"
+        message="March 2026 payroll has been successfully processed. Funds have been transferred to employee accounts."
+        onConfirm={() => setShowProcessSuccess(false)}
+        onCancel={() => setShowProcessSuccess(false)}
+        confirmText="Done"
+        cancelText="Close"
+        type="primary"
+      />
+
+      {(importing || isProcessing) && (
         <div className="fixed inset-0 z-[200] bg-white/60 backdrop-blur-sm flex items-center justify-center">
           <div className="flex flex-col items-center gap-4 text-center">
-            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-sm font-bold text-primary animate-pulse uppercase tracking-widest">Processing Payroll Data...</p>
+            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-bold text-primary animate-pulse uppercase tracking-widest">
+              {importing ? 'Processing Data...' : 'Executing Transfers...'}
+            </p>
           </div>
         </div>
       )}

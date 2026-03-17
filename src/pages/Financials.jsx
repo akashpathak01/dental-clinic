@@ -4,36 +4,98 @@ import {
   AreaChart, Area, BarChart, Bar, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
-import { Plus, TrendingUp, DollarSign, Wallet, X } from 'lucide-react';
+import { Plus, TrendingUp, DollarSign, Wallet, X, Calendar, FileText, Activity } from 'lucide-react';
 
 const profitData = REVENUE_DATA.map(r => ({ ...r, profit: r.revenue - r.expenses - r.salaries }));
 
 function EntryModal({ title, onClose, onSave }) {
   const [form, setForm] = useState({ date: new Date().toISOString().split('T')[0], amount: '', description: '' });
+  
+  const isRevenue = title.includes('Revenue');
+  const Icon = isRevenue ? TrendingUp : Activity;
+  
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content max-w-sm" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-bold text-gray-800">{title}</h2>
-          <button onClick={onClose} className="btn-icon text-gray-400"><X size={18} /></button>
+    <div className="modal-overlay z-[100]" onClick={onClose}>
+      <div className="modal-content max-w-lg bg-white overflow-hidden shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+        <div className="bg-gradient-header px-6 py-5 flex items-center justify-between text-white border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-soft">
+              <Icon size={20} />
+            </div>
+            <div>
+              <h2 className="font-bold text-lg leading-tight">{title}</h2>
+              <p className="text-[10px] text-white/80 uppercase tracking-widest font-bold">Financial Record</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/70 hover:text-white">
+            <X size={20} />
+          </button>
         </div>
-        <div className="px-6 py-4 space-y-4">
-          <div>
-            <label className="input-label">Date *</label>
-            <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} className="input" />
+
+        <div className="p-6 space-y-6">
+          <div className="space-y-4">
+            <div className={`flex items-center gap-2 border-l-4 ${isRevenue ? 'border-emerald-500' : 'border-rose-500'} pl-3`}>
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Transaction Details</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="space-y-1.5 focus-within:z-10 md:col-span-2">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  Amount (SAR) *
+                </label>
+                <div className="flex items-center bg-white border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
+                  <span className="px-3 py-3 bg-gray-50/50 border-r border-gray-100 text-gray-400 font-bold text-xs shrink-0">SAR</span>
+                  <input 
+                    type="number" 
+                    required
+                    step="0.01"
+                    value={form.amount} 
+                    onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} 
+                    placeholder="0.00" 
+                    className="w-full px-4 py-3 text-lg font-bold text-gray-800 bg-transparent border-none outline-none focus:ring-0" 
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <Calendar size={13} className="text-primary" /> Entry Date *
+                </label>
+                <input 
+                  type="date" 
+                  required
+                  value={form.date} 
+                  onChange={e => setForm(f => ({ ...f, date: e.target.value }))} 
+                  className="input w-full bg-gray-50/50 py-3" 
+                />
+              </div>
+            </div>
           </div>
-          <div>
-            <label className="input-label">Amount (SAR) *</label>
-            <input type="number" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0.00" className="input" />
-          </div>
-          <div>
-            <label className="input-label">Description</label>
-            <textarea rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} className="textarea" placeholder="Optional notes..." />
+
+          <div className="space-y-4">
+             <div className="flex items-center gap-2 border-l-4 border-amber-500 pl-3">
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Additional Information</h3>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                <FileText size={13} className="text-amber-500" /> Description & Notes
+              </label>
+              <textarea 
+                rows={4} 
+                value={form.description} 
+                onChange={e => setForm(f => ({ ...f, description: e.target.value }))} 
+                className="input w-full bg-gray-50/50 py-3 resize-none text-sm placeholder:text-gray-400" 
+                placeholder="Enter details about this financial entry... (Optional)" 
+              />
+            </div>
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-          <button onClick={onClose} className="btn-ghost">Cancel</button>
-          <button onClick={() => { onSave && onSave(form); onClose(); }} className="btn-primary">Save Entry</button>
+
+        <div className="px-6 py-5 bg-gray-50 border-t border-gray-100 flex gap-3">
+          <button type="button" onClick={onClose} className="btn-ghost flex-1 py-3 text-sm rounded-2xl">Discard</button>
+          <button onClick={() => { onSave && onSave(form); onClose(); }} className="btn-primary flex-[2] py-3 text-sm rounded-2xl shadow-lg shadow-primary/20">
+            Save Financial Entry
+          </button>
         </div>
       </div>
     </div>

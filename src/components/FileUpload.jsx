@@ -1,14 +1,71 @@
-import React, { useState, useRef } from 'react';
-import { Camera, Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Camera, Upload, X, Image as ImageIcon, Loader2, RefreshCcw, Check } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
 
 const FileUpload = ({ value, onChange, label = "Upload Attachment", multiple = false, accept = "image/*" }) => {
   const [compressing, setCompressing] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [stream, setStream] = useState(null);
+  const [cameraError, setCameraError] = useState('');
+  
   const fileInputRef = useRef(null);
-  const cameraInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
 
-  const handleFileChange = async (e) => {
-    const files = Array.from(e.target.files);
+  useEffect(() => {
+    return () => stopCamera(); // Cleanup on unmount
+  }, []);
+
+  const startCamera = async () => {
+    setShowCamera(true);
+    setCameraError('');
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }, // Prefer back camera
+        audio: false,
+      });
+      setStream(mediaStream);
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+      }
+    } catch (err) {
+      console.error("Camera access error:", err);
+      setCameraError("Unable to access camera. Please check permissions.");
+    }
+  };
+
+  const stopCamera = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+    }
+    setShowCamera(false);
+  };
+
+  const capturePhoto = () => {
+    if (!videoRef.current || !canvasRef.current) return;
+
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    
+    // Set canvas dimensions to match video
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    const context = canvas.getContext('2d');
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Convert to blob
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      
+      const file = new File([blob], `capture_${Date.now()}.jpg`, { type: 'image/jpeg' });
+      await processFiles([file]);
+      stopCamera();
+    }, 'image/jpeg', 0.9);
+  };
+
+  const processFiles = async (files) => {
     if (files.length === 0) return;
 
     setCompressing(true);
@@ -46,10 +103,13 @@ const FileUpload = ({ value, onChange, label = "Upload Attachment", multiple = f
       console.error("Compression error:", error);
     } finally {
       setCompressing(false);
-      // Reset inputs
       if (fileInputRef.current) fileInputRef.current.value = '';
-      if (cameraInputRef.current) cameraInputRef.current.value = '';
     }
+  };
+
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    processFiles(files);
   };
 
   const removeFile = (index) => {
@@ -88,7 +148,7 @@ const FileUpload = ({ value, onChange, label = "Upload Attachment", multiple = f
 
           <button
             type="button"
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={startCamera}
             className="flex flex-col items-center justify-center gap-2 w-20 h-20 md:w-24 md:h-24 bg-white border-2 border-dashed border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all group"
           >
             <Camera size={20} className="text-gray-400 group-hover:text-primary transition-colors" />
@@ -96,21 +156,13 @@ const FileUpload = ({ value, onChange, label = "Upload Attachment", multiple = f
           </button>
         </div>
 
-        {/* Hidden Inputs */}
+        {/* Hidden Input for files only */}
         <input
           type="file"
           ref={fileInputRef}
           onChange={handleFileChange}
           accept={accept}
           multiple={multiple}
-          className="hidden"
-        />
-        <input
-          type="file"
-          ref={cameraInputRef}
-          onChange={handleFileChange}
-          accept="image/*"
-          capture="environment"
           className="hidden"
         />
 
@@ -143,6 +195,52 @@ const FileUpload = ({ value, onChange, label = "Upload Attachment", multiple = f
           </div>
         )}
       </div>
+
+      {/* WebRTC Camera Modal */}
+      {showCamera && (
+        <div className="fixed inset-0 z-[300] bg-black flex flex-col items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-black/50 rounded-3xl overflow-hidden border border-gray-800 relative">
+            <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10 bg-gradient-to-b from-black/80 to-transparent">
+              <span className="text-white text-xs font-bold uppercase tracking-widest">Clinical Photo</span>
+              <button onClick={stopCamera} className="w-8 h-8 flex items-center justify-center bg-white/20 hover:bg-white/40 backdrop-blur-md rounded-full text-white transition-colors">
+                <X size={16} />
+              </button>
+            </div>
+            
+            <div className="relative aspect-[3/4] bg-gray-900 w-full flex items-center justify-center overflow-hidden">
+              {cameraError ? (
+                <div className="text-center p-6">
+                  <Camera size={32} className="text-gray-600 mx-auto mb-3" />
+                  <p className="text-gray-400 text-sm">{cameraError}</p>
+                </div>
+              ) : (
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              )}
+            </div>
+            
+            <div className="absolute bottom-0 left-0 right-0 p-6 flex justify-center items-center gap-6 bg-gradient-to-t from-black/80 to-transparent">
+              {/* <button className="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-colors">
+                <RefreshCcw size={18} />
+              </button> */}
+              <button 
+                onClick={capturePhoto}
+                disabled={!!cameraError || !stream}
+                className="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed group"
+              >
+                <div className="w-12 h-12 bg-white rounded-full transition-transform group-active:scale-90" />
+              </button>
+              {/* <span className="w-10 h-10" /> Spacer for alignment */}
+            </div>
+          </div>
+          
+          <canvas ref={canvasRef} className="hidden" />
+        </div>
+      )}
     </div>
   );
 };

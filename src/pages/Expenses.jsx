@@ -4,6 +4,7 @@ import { Calendar, User, Hash, CreditCard, Tag, AlertCircle, Trash2, Edit2, Sear
 import ConfirmModal from '../components/ConfirmModal';
 import { exportToCSV } from '../utils/exportUtils';
 import { useRef } from 'react';
+import FileUpload from '../components/FileUpload';
 
 const VENDOR_CATEGORIES = ['Medical Supplies', 'Equipment', 'Cleaning', 'Utilities', 'Others'];
 
@@ -15,6 +16,7 @@ function ExpenseModal({ item, onClose, onSave }) {
     invoiceNumber: '',
     amount: '',
     paymentStatus: 'Unpaid',
+    attachments: []
   });
 
   const handleSubmit = (e) => {
@@ -44,7 +46,7 @@ function ExpenseModal({ item, onClose, onSave }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-0">
-          <div className="p-6 space-y-6">
+          <div className="max-h-[75vh] overflow-y-auto scrollbar-hide px-6 py-6 space-y-6">
             {/* Transaction Details Section */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 border-l-4 border-primary pl-3">
@@ -113,6 +115,21 @@ function ExpenseModal({ item, onClose, onSave }) {
                     {VENDORS.map(v => <option key={v.id}>{v.name}</option>)}
                   </select>
                 </div>
+              </div>
+            </div>
+
+            {/* Attachments Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 border-l-4 border-amber-500 pl-3">
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Receipts & Documents</h3>
+              </div>
+              <div className="bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
+                <FileUpload 
+                  label="Upload Bill or Receipt"
+                  value={form.attachments.map(img => ({ url: img, file: { type: 'image/jpeg' } }))}
+                  multiple={true}
+                  onChange={(newFiles) => update('attachments', newFiles.map(f => f.url))}
+                />
               </div>
             </div>
 

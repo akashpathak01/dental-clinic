@@ -13,10 +13,10 @@ import FileUpload from '../components/FileUpload';
 function StatusBadge({ status }) {
   const map = {
     'Pending': 'bg-amber-50 text-amber-600 border-amber-100',
-    'In Progress': 'bg-blue-50 text-blue-600 border-blue-100',
-    'Sent to Lab': 'bg-indigo-50 text-indigo-600 border-indigo-100',
+    'Picked Up': 'bg-blue-50 text-blue-600 border-blue-100',
+    'In Lab': 'bg-indigo-50 text-indigo-600 border-indigo-100',
     'Delivered': 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    'Completed': 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    'Completed': 'bg-teal-50 text-teal-600 border-teal-100',
   };
   return (
     <span className={`px-2.5 py-0.5 rounded-full text-[10px] md:text-xs font-semibold border ${map[status] || 'bg-gray-50 text-gray-600 border-gray-100'}`}>
@@ -175,7 +175,7 @@ function LabCaseModal({ caseItem, onClose, onSave }) {
                 <div className="space-y-2">
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide block">Case Progress Status</label>
                   <div className="flex flex-wrap gap-2">
-                    {['Pending', 'In Progress', 'Sent to Lab', 'Delivered', 'Completed'].map(s => (
+                    {['Pending', 'Picked Up', 'In Lab', 'Delivered', 'Completed'].map(s => (
                       <button
                         key={s}
                         type="button"
@@ -224,7 +224,7 @@ function LabCaseModal({ caseItem, onClose, onSave }) {
   );
 }
 
-function ViewModal({ caseItem, onClose }) {
+function ViewModal({ caseItem, onClose, userRole, onUpdateStatus }) {
   if (!caseItem) return null;
   return (
     <div className="modal-overlay z-[100]" onClick={onClose}>
@@ -236,7 +236,7 @@ function ViewModal({ caseItem, onClose }) {
           </div>
           <button onClick={onClose} className="p-1 hover:bg-white/10 rounded-lg">✕</button>
         </div>
-        <div className="p-6 space-y-4">
+        <div className="max-h-[75vh] overflow-y-auto scrollbar-hide p-6 space-y-4">
           <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-2xl border border-gray-100">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
               {caseItem.patientName.charAt(0)}
@@ -265,16 +265,50 @@ function ViewModal({ caseItem, onClose }) {
             ))}
           </div>
 
-          <div className="pt-2 flex items-center justify-between">
-            <div className="space-y-1">
-              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Status</span>
-              <StatusBadge status={caseItem.status} />
-            </div>
-            <div className="space-y-1 text-right">
-              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Payment</span>
+          <div className="pt-2">
+            <div className="space-y-1 text-left">
+              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1">Payment Status</span>
               <PayBadge status={caseItem.paymentStatus} />
             </div>
           </div>
+
+          <div className="space-y-3 pt-4 border-t border-gray-50">
+            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Workflow Status</span>
+            <div className="flex flex-wrap gap-2">
+              {['Pending', 'Picked Up', 'In Lab', 'Delivered', 'Completed'].map(s => {
+                const isAllowed = ['admin', 'manager'].includes(userRole) || 
+                                 (userRole === 'secretary' && ['Pending', 'Picked Up'].includes(s)) ||
+                                 (userRole === 'assistant' && ['Picked Up', 'In Lab', 'Delivered'].includes(s)) ||
+                                 (userRole === 'dentist' && s === 'Completed');
+                const isCurrent = caseItem.status === s;
+                return (
+                  <button
+                    key={s}
+                    disabled={!isAllowed || isCurrent}
+                    onClick={() => onUpdateStatus(caseItem.id, s)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${isCurrent ? 'bg-primary border-primary text-white shadow-md' : isAllowed ? 'bg-white border-gray-200 text-gray-600 hover:border-primary hover:text-primary cursor-pointer' : 'bg-gray-50 border-gray-100 text-gray-400 cursor-not-allowed opacity-50'}`}
+                  >
+                    {s}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {caseItem.timeline && caseItem.timeline.length > 0 && (
+            <div className="space-y-3 pt-4 border-t border-gray-50 mt-4">
+              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Case Timeline</span>
+              <div className="space-y-3 pl-2">
+                {caseItem.timeline.map((event, i) => (
+                  <div key={i} className="relative pl-4 border-l-2 border-gray-100">
+                    <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-primary ring-4 ring-white" />
+                    <p className="text-sm font-bold text-gray-700 leading-tight">{event.status}</p>
+                    <p className="text-[10px] text-gray-400 font-mono mt-0.5">{event.date}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {caseItem.paymentStatus === 'Paid' && (
             <div className="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 space-y-3">
@@ -332,7 +366,7 @@ export default function LabCases() {
   const [showImportSuccess, setShowImportSuccess] = useState(false);
   const fileInputRef = useRef(null);
 
-  const statuses = ['All', 'Pending', 'In Progress', 'Sent to Lab', 'Delivered', 'Completed'];
+  const statuses = ['All', 'Pending', 'Picked Up', 'In Lab', 'Delivered', 'Completed'];
   const payStatuses = ['All', 'Paid', 'Unpaid'];
 
   const filtered = cases.filter(c => {
@@ -344,6 +378,19 @@ export default function LabCases() {
 
   const canEdit = ['admin', 'manager', 'secretary'].includes(user?.role);
   const canMarkPaid = ['admin', 'manager', 'accountant'].includes(user?.role);
+
+  const handleUpdateStatus = (id, newStatus) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === id) {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const newTimeline = [...(c.timeline || []), { status: newStatus, date: today }];
+        const updated = { ...c, status: newStatus, timeline: newTimeline };
+        if (viewItem?.id === id) setViewItem(updated);
+        return updated;
+      }
+      return c;
+    }));
+  };
 
   const handleSave = (form) => {
     if (editItem) {
@@ -388,7 +435,7 @@ export default function LabCases() {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {viewItem && <ViewModal caseItem={viewItem} onClose={() => setViewItem(null)} />}
+      {viewItem && <ViewModal caseItem={viewItem} onClose={() => setViewItem(null)} userRole={user?.role} onUpdateStatus={handleUpdateStatus} />}
       {modal && <LabCaseModal caseItem={editItem} onClose={() => { setModal(null); setEditItem(null); }} onSave={handleSave} />}
       <ConfirmModal 
         isOpen={!!confirmDelete}

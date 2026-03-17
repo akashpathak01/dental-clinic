@@ -40,7 +40,7 @@ function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }) {
       <aside
         className={`fixed top-0 left-0 h-full bg-sidebar z-50 flex flex-col transition-all duration-300 
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-          ${collapsed ? 'lg:w-16' : 'lg:w-64'} w-64`}
+          ${collapsed ? 'lg:w-16' : 'lg:w-[220px]'} w-[220px]`}
       >
         {/* Logo */}
         <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10">
@@ -48,7 +48,7 @@ function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }) {
             <img src={clinicLogo} alt="Logo" className="w-full h-full object-cover" />
           </div>
           <div className={`${collapsed ? 'lg:hidden' : 'block'} animate-fade-in`}>
-            <p className="text-white font-bold text-sm font-heading">DentalERP</p>
+            {/* <p className="text-white font-bold text-sm font-heading">DentalERP</p> */}
             <p className="text-slate-400 text-[10px] leading-tight">Dr. Talal Al-Alawi Dental Center</p>
           </div>
           <button
@@ -65,18 +65,6 @@ function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }) {
           </button>
         </div>
 
-        {/* User info */}
-        <div className={`${collapsed ? 'lg:hidden' : 'block'} px-4 py-3 border-b border-white/10 animate-fade-in`}>
-          <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0 ${ROLE_BADGE_COLORS[user?.role] || 'bg-gray-500 text-white'}`}>
-              {user?.avatar}
-            </div>
-            <div className="min-w-0">
-              <p className="text-white text-xs font-semibold truncate">{user?.name}</p>
-              <p className="text-slate-400 text-xs capitalize">{user?.role}</p>
-            </div>
-          </div>
-        </div>
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto scrollbar-hide py-3 px-2">
@@ -146,7 +134,7 @@ function Topbar({ sidebarCollapsed, onMenuToggle }) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const lMargin = sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64';
+  const lMargin = sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-[220px]';
 
   const notifications = [
     { id: 1, text: "Lab case PT-001 is ready for pickup", time: "2 min ago", icon: 'FlaskConical', color: 'text-primary' },
@@ -291,7 +279,7 @@ export default function Layout({ children }) {
         onMobileClose={() => setMobileOpen(false)}
       />
       <div className={`flex-1 flex flex-col transition-all duration-300 
-        ${collapsed ? 'lg:ml-16' : 'lg:ml-64'} ml-0
+        ${collapsed ? 'lg:ml-16' : 'lg:ml-[220px]'} ml-0
       `}>
         <Topbar 
           sidebarCollapsed={collapsed} 

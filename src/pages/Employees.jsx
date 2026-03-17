@@ -4,6 +4,7 @@ import { Plus, Search, Filter, Download, Eye, Edit2, Trash2, CheckCircle, User, 
 import ConfirmModal from '../components/ConfirmModal';
 import { exportToCSV } from '../utils/exportUtils';
 import { useRef } from 'react';
+import FileUpload from '../components/FileUpload';
 
 const ROLES = ['admin', 'manager', 'secretary', 'dentist', 'assistant', 'accountant'];
 const JOB_TITLES = ['Chief Dentist', 'Dentist', 'Dental Assistant', 'Clinic Manager', 'Secretary', 'Accountant', 'Receptionist', 'Lab Technician'];
@@ -18,54 +19,122 @@ const ROLE_COLORS = {
 };
 
 function EmployeeModal({ item, onClose, onSave }) {
-  const [form, setForm] = useState(item || { name: '', idNumber: '', jobTitle: '', licenseExpiry: '', visaExpiry: '', startDate: '', role: '' });
+  const [form, setForm] = useState(item || { 
+    name: '', idNumber: '', jobTitle: '', licenseExpiry: '', visaExpiry: '', startDate: '', role: '',
+    documents: []
+  });
   const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content max-w-lg" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-bold text-gray-800">{item ? 'Edit Employee' : 'Add Employee'}</h2>
-          <button onClick={onClose} className="btn-icon text-gray-400"><X size={18} /></button>
+    <div className="modal-overlay z-[100]" onClick={onClose}>
+      <div className="modal-content max-w-2xl bg-white overflow-hidden shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className="bg-gradient-header px-6 py-5 flex items-center justify-between text-white border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-soft">
+              <Users size={20} />
+            </div>
+            <div>
+              <h2 className="font-bold text-lg leading-tight">{item ? 'Edit Employee Record' : 'Add New Employee'}</h2>
+              <p className="text-[10px] text-white/80 uppercase tracking-widest font-bold">Staff Management</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/70 hover:text-white">
+            <X size={20} />
+          </button>
         </div>
-        <div className="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <label className="input-label text-xs">Full Name *</label>
-            <input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Employee full name" className="input text-sm" />
+
+        <div className="max-h-[75vh] overflow-y-auto scrollbar-hide px-6 py-6 space-y-8">
+          {/* Identity Info */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-l-4 border-primary pl-3">
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Identity Details</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="md:col-span-2 space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <User size={13} className="text-primary" /> Full Name *
+                </label>
+                <input value={form.name} onChange={e => update('name', e.target.value)} placeholder="e.g. Dr. Sarah Connor" className="input w-full bg-gray-50/50" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <Hash size={13} className="text-secondary" /> ID Number *
+                </label>
+                <input value={form.idNumber} onChange={e => update('idNumber', e.target.value)} placeholder="e.g. SA-10000000" className="input w-full font-mono bg-gray-50/50" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <Calendar size={13} className="text-emerald-500" /> Start Date
+                </label>
+                <input type="date" value={form.startDate} onChange={e => update('startDate', e.target.value)} className="input w-full bg-gray-50/50" />
+              </div>
+            </div>
           </div>
-          <div>
-            <label className="input-label text-xs">ID Number *</label>
-            <input value={form.idNumber} onChange={e => update('idNumber', e.target.value)} placeholder="SA-10000000" className="input text-sm" />
+
+          {/* Job Info */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-l-4 border-secondary pl-3">
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Employment Information</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <Activity size={13} className="text-indigo-500" /> Job Title *
+                </label>
+                <select value={form.jobTitle} onChange={e => update('jobTitle', e.target.value)} className="select w-full bg-gray-50/50">
+                  <option value="">Select job title...</option>
+                  {JOB_TITLES.map(t => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <Users size={13} className="text-amber-500" /> System Role *
+                </label>
+                <select value={form.role} onChange={e => update('role', e.target.value)} className="select w-full bg-gray-50/50 capitalize">
+                  <option value="">Select system role...</option>
+                  {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </div>
+            </div>
           </div>
-          <div>
-            <label className="input-label text-xs">Job Title *</label>
-            <select value={form.jobTitle} onChange={e => update('jobTitle', e.target.value)} className="select text-sm">
-              <option value="">Select...</option>
-              {JOB_TITLES.map(t => <option key={t}>{t}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="input-label text-xs">Role *</label>
-            <select value={form.role} onChange={e => update('role', e.target.value)} className="select text-sm">
-              <option value="">Select...</option>
-              {ROLES.map(r => <option key={r} className="capitalize text-sm">{r}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="input-label text-xs">Start Date</label>
-            <input type="date" value={form.startDate} onChange={e => update('startDate', e.target.value)} className="input text-sm" />
-          </div>
-          <div>
-            <label className="input-label text-xs">License Expiry</label>
-            <input type="date" value={form.licenseExpiry} onChange={e => update('licenseExpiry', e.target.value)} className="input text-sm" />
-          </div>
-          <div>
-            <label className="input-label text-xs">Visa Expiry</label>
-            <input type="date" value={form.visaExpiry} onChange={e => update('visaExpiry', e.target.value)} className="input text-sm" />
+
+          {/* Documents & Expiries */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-l-4 border-amber-500 pl-3">
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Documents & Credentials</h3>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <AlertCircle size={13} className="text-rose-500" /> License Expiry
+                </label>
+                <input type="date" value={form.licenseExpiry} onChange={e => update('licenseExpiry', e.target.value)} className="input w-full bg-gray-50/50 text-gray-700" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                  <AlertCircle size={13} className="text-rose-500" /> Visa Expiry
+                </label>
+                <input type="date" value={form.visaExpiry} onChange={e => update('visaExpiry', e.target.value)} className="input w-full bg-gray-50/50 text-gray-700" />
+              </div>
+            </div>
+
+            <div className="bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
+              <FileUpload 
+                label="Upload ID Data & Documents"
+                value={form.documents?.map(img => ({ url: img, file: { type: 'image/jpeg' } })) || []}
+                multiple={true}
+                onChange={(newFiles) => update('documents', newFiles.map(f => f.url))}
+              />
+            </div>
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-          <button onClick={onClose} className="btn-ghost">Cancel</button>
-          <button onClick={() => onSave(form)} className="btn-primary">{item ? 'Save Changes' : 'Add Employee'}</button>
+
+        <div className="px-6 py-5 bg-gray-50 border-t border-gray-100 flex gap-3">
+          <button type="button" onClick={onClose} className="btn-ghost flex-1 py-3 text-sm rounded-2xl">Discard</button>
+          <button onClick={() => onSave(form)} className="btn-primary flex-[2] py-3 text-sm rounded-2xl shadow-lg shadow-primary/20">
+            {item ? 'Save Employee Info' : 'Confirm & Add Employee'}
+          </button>
         </div>
       </div>
     </div>
