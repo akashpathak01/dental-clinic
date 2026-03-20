@@ -2,54 +2,196 @@ import React, { useState } from 'react';
 import { VENDORS as INITIAL_VENDORS } from '../data/mockData';
 import { Plus, Search, Filter, Download, Eye, Edit2, Trash2, Mail, Phone, MapPin, Globe, X, Upload, Store, Tag, CheckCircle } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import FileUpload from '../components/FileUpload';
 import { exportToCSV } from '../utils/exportUtils';
 import { useRef } from 'react';
 
-const CATEGORIES = ['Medical Supplies', 'Equipment', 'Cleaning', 'Utilities', 'Others'];
+const CATEGORIES = [
+  'Materials', 'Repair', 'Service', 'Groceries', 'Cleaning', 
+  'Electricity & Water Bills', 'Phone Bills', 'Rent', 'Equipment Purchase', 'Others'
+];
 
 const CATEGORY_COLORS = {
-  'Medical Supplies': 'bg-teal-50 text-teal-700',
-  'Equipment': 'bg-blue-50 text-blue-700',
+  'Materials': 'bg-teal-50 text-teal-700',
+  'Repair': 'bg-blue-50 text-blue-700',
+  'Service': 'bg-indigo-50 text-indigo-700',
+  'Groceries': 'bg-emerald-50 text-emerald-700',
   'Cleaning': 'bg-purple-50 text-purple-700',
-  'Utilities': 'bg-amber-50 text-amber-700',
+  'Electricity & Water Bills': 'bg-amber-50 text-amber-700',
+  'Phone Bills': 'bg-sky-50 text-sky-700',
+  'Rent': 'bg-rose-50 text-rose-700',
+  'Equipment Purchase': 'bg-orange-50 text-orange-700',
   'Others': 'bg-gray-100 text-gray-600',
 };
 
 function VendorModal({ item, onClose, onSave }) {
-  const [form, setForm] = useState(item || { name: '', phone: '', email: '', category: '' });
+  const initialData = { 
+    name: '', 
+    contactPerson: '', 
+    phone: '', 
+    email: '', 
+    categories: [], 
+    address: '', 
+    documents: [] 
+  };
+
+  const [form, setForm] = useState(() => {
+    if (!item) return initialData;
+    return {
+      ...initialData,
+      ...item,
+      categories: Array.isArray(item.categories) ? item.categories : [item.category].filter(Boolean)
+    };
+  });
+
   const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const toggleCategory = (cat) => {
+    setForm(f => {
+      const exists = f.categories.includes(cat);
+      if (exists) return { ...f, categories: f.categories.filter(c => c !== cat) };
+      return { ...f, categories: [...f.categories, cat] };
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({ ...form, category: form.categories[0] || 'Others' });
+  };
+
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content max-w-sm" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-bold text-gray-800">{item ? 'Edit Vendor' : 'Add Vendor'}</h2>
-          <button onClick={onClose} className="btn-icon text-gray-400"><X size={18} /></button>
+    <div className="modal-overlay z-[100]" onClick={onClose}>
+      <div className="modal-content max-w-2xl max-h-[90vh] flex flex-col bg-white overflow-hidden rounded-[2rem] shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-4">
+             <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center shadow-sm">
+                <Store size={24} />
+             </div>
+             <div>
+                <h2 className="font-bold text-gray-900 text-2xl tracking-tight">{item ? 'Update Vendor Detail' : 'Add New Vendor'}</h2>
+                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">Supplier Management</p>
+             </div>
+          </div>
+          <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-50 transition-all"><X size={24} /></button>
         </div>
-        <div className="px-6 py-4 space-y-4">
-          <div>
-            <label className="input-label">Vendor Name *</label>
-            <input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Vendor name" className="input" />
-          </div>
-          <div>
-            <label className="input-label">Category *</label>
-            <select value={form.category} onChange={e => update('category', e.target.value)} className="select">
-              <option value="">Select category...</option>
-              {CATEGORIES.map(c => <option key={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="input-label">Phone</label>
-            <input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+966-11-xxxxxxx" className="input" />
-          </div>
-          <div>
-            <label className="input-label">Email</label>
-            <input type="email" value={form.email} onChange={e => update('email', e.target.value)} placeholder="vendor@example.com" className="input" />
-          </div>
-        </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-          <button onClick={onClose} className="btn-ghost">Cancel</button>
-          <button onClick={() => onSave(form)} className="btn-primary">{item ? 'Save' : 'Add Vendor'}</button>
-        </div>
+
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 font-sans scrollbar-hide space-y-8 text-left">
+           {/* Section: Basic Info */}
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1">Vendor Name *</label>
+                 <div className="relative">
+                    <input 
+                      required
+                      value={form.name}
+                      onChange={e => update('name', e.target.value)}
+                      placeholder="e.g. Al-Noor Est. for Medical Services"
+                      className="input h-14 w-full rounded-2xl border-gray-200 focus:ring-orange-500/20 focus:border-orange-500 font-bold text-gray-700 shadow-sm"
+                    />
+                 </div>
+              </div>
+              <div className="space-y-2">
+                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1">Contact Person</label>
+                 <div className="relative group">
+                    <input 
+                      value={form.contactPerson}
+                      onChange={e => update('contactPerson', e.target.value)}
+                      placeholder="Contact name"
+                      className="input h-14 w-full rounded-2xl border-gray-200 focus:ring-orange-500/20 focus:border-orange-500 px-4 group-focus-within:bg-white bg-gray-50/30 transition-all"
+                    />
+                 </div>
+              </div>
+           </div>
+
+           {/* Section: Categories */}
+           <div className="space-y-3">
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1">Categories (Optional)</label>
+              <div className="bg-gray-50/50 rounded-[2rem] border border-gray-100 p-6">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-2">
+                    {CATEGORIES.map(cat => (
+                       <label key={cat} className="flex items-center gap-3 cursor-pointer group select-none">
+                          <div className="relative">
+                             <input 
+                               type="checkbox"
+                               className="peer hidden"
+                               checked={form.categories.includes(cat)}
+                               onChange={() => toggleCategory(cat)}
+                             />
+                             <div className="w-5 h-5 rounded-md border-2 border-gray-300 peer-checked:bg-primary peer-checked:border-primary transition-all duration-200 flex items-center justify-center group-hover:border-primary">
+                                <CheckCircle size={14} className={`text-white transition-opacity ${form.categories.includes(cat) ? 'opacity-100' : 'opacity-0'}`} />
+                             </div>
+                          </div>
+                          <span className={`text-[13px] font-medium transition-colors ${form.categories.includes(cat) ? 'text-gray-900 font-bold' : 'text-gray-500 group-hover:text-primary'}`}>{cat}</span>
+                       </label>
+                    ))}
+                 </div>
+              </div>
+           </div>
+
+           {/* Section: Contact Info */}
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1 flex items-center gap-2">
+                    <Phone size={12} className="text-gray-400"/> Phone
+                 </label>
+                 <input 
+                    value={form.phone} 
+                    onChange={e => update('phone', e.target.value)} 
+                    placeholder="17592291" 
+                    className="input h-14 w-full rounded-2xl border-gray-200 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm" 
+                 />
+              </div>
+              <div className="space-y-2">
+                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1 flex items-center gap-2">
+                    <Mail size={12} className="text-gray-400"/> Email
+                 </label>
+                 <input 
+                    type="email"
+                    value={form.email} 
+                    onChange={e => update('email', e.target.value)} 
+                    placeholder="example@mail.com" 
+                    className="input h-14 w-full rounded-2xl border-gray-200 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm" 
+                 />
+              </div>
+           </div>
+
+           {/* Section: Address */}
+           <div className="space-y-2">
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1 flex items-center gap-2">
+                 <MapPin size={12} className="text-gray-400"/> Address
+              </label>
+              <input 
+                 value={form.address} 
+                 onChange={e => update('address', e.target.value)} 
+                 placeholder="Main building, 3rd Floor, Manama" 
+                 className="input h-14 w-full rounded-2xl border-gray-200 focus:ring-orange-500/20 focus:border-orange-500 shadow-sm" 
+              />
+           </div>
+
+           {/* Section: Documents */}
+           <div className="space-y-3">
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block pl-1">Documents (Optional)</label>
+              <div className="bg-white border-2 border-dashed border-gray-100 rounded-[2rem] p-1 shadow-sm overflow-hidden min-h-[160px] flex items-center justify-center bg-gray-50/20 group hover:border-orange-200 transition-colors">
+                 <div className="w-full">
+                    <FileUpload 
+                      label="Click to upload or drag and drop"
+                      value={form.documents.map(d => ({ url: d, file: { type: 'application/pdf' } }))}
+                      multiple={true}
+                      onChange={(newFiles) => update('documents', newFiles.map(f => f.url))}
+                    />
+                 </div>
+              </div>
+           </div>
+
+           {/* Footer */}
+           <div className="pt-4 flex items-center justify-between border-t border-gray-100 mt-8">
+              <button type="button" onClick={onClose} className="px-8 py-3 text-sm font-bold text-gray-400 hover:text-gray-600 transition-all">Discard</button>
+              <button type="submit" className="px-12 py-4 bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold rounded-2xl shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98]">
+                Save
+              </button>
+           </div>
+        </form>
       </div>
     </div>
   );
@@ -151,7 +293,7 @@ export default function Vendors() {
           <button onClick={handleImportClick} className="btn-ghost btn-sm justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0"><Upload size={14} /> Import</button>
           <button onClick={handleExport} className="btn-ghost btn-sm justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0"><Download size={14} /> Export</button>
           <button onClick={() => setModal('add')} className="btn-primary col-span-2 sm:w-auto justify-center py-2 text-xs md:text-sm">
-            <Plus size={16} /> Add Lab
+            <Plus size={16} /> Add Vendor
           </button>
         </div>
       </div>

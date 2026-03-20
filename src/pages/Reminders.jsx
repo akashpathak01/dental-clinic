@@ -1,8 +1,141 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, AlertTriangle, Calendar, Clock, CheckCircle2, Info, Settings as SettingsIcon, Trash2 } from 'lucide-react';
-import { EMPLOYEES } from '../data/mockData';
+import { Bell, AlertTriangle, Calendar, Clock, CheckCircle2, Info, Settings as SettingsIcon, Trash2, X, Plus, User, ChevronDown } from 'lucide-react';
+import { EMPLOYEES, BRANCHES } from '../data/mockData';
+
+function CreateReminderModal({ onClose, onSave }) {
+  const [form, setForm] = useState({
+    branch: 'Tubli Branch',
+    employeeId: '',
+    type: 'License Renewal',
+    dueDate: '',
+    notifyDate: '',
+    method: 'Both'
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const employee = EMPLOYEES.find(emp => emp.id === parseInt(form.employeeId));
+    onSave({
+      id: `rem-${Date.now()}`,
+      title: form.type,
+      description: `Manual reminder for ${employee?.name || 'Staff'}.`,
+      type: 'warning',
+      date: form.dueDate,
+      ...form
+    });
+    onClose();
+  };
+
+  return (
+    <div className="modal-overlay z-[100]" onClick={onClose}>
+      <div className="modal-content max-w-md bg-white overflow-hidden shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
+        <div className="bg-gradient-header px-6 py-5 flex items-center justify-between text-white">
+          <h2 className="font-bold text-lg">Create Reminder</h2>
+          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-all"><X size={20} /></button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Branch Filter *</label>
+            <div className="relative">
+              <select 
+                required
+                value={form.branch}
+                onChange={e => setForm({...form, branch: e.target.value})}
+                className="input w-full appearance-none pr-10"
+              >
+                {BRANCHES.map(b => <option key={b} value={b}>{b}</option>)}
+              </select>
+              <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Employee *</label>
+            <div className="relative">
+              <select 
+                required
+                value={form.employeeId}
+                onChange={e => setForm({...form, employeeId: e.target.value})}
+                className="input w-full appearance-none pr-10"
+              >
+                <option value="">Select employee</option>
+                {EMPLOYEES.map(emp => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
+              </select>
+              <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Reminder Type *</label>
+            <div className="relative">
+              <select 
+                required
+                value={form.type}
+                onChange={e => setForm({...form, type: e.target.value})}
+                className="input w-full appearance-none pr-10"
+              >
+                <option>License Renewal</option>
+                <option>Visa Expiry</option>
+                <option>Equipment Service</option>
+                <option>Training</option>
+              </select>
+              <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Due Date *</label>
+              <input 
+                type="date" 
+                required
+                value={form.dueDate}
+                onChange={e => setForm({...form, dueDate: e.target.value})}
+                className="input w-full" 
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Notify On *</label>
+              <input 
+                type="date" 
+                required
+                value={form.notifyDate}
+                onChange={e => setForm({...form, notifyDate: e.target.value})}
+                className="input w-full" 
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Method *</label>
+            <div className="relative">
+              <select 
+                required
+                value={form.method}
+                onChange={e => setForm({...form, method: e.target.value})}
+                className="input w-full appearance-none pr-10"
+              >
+                <option>Email</option>
+                <option>In-App</option>
+                <option>Both</option>
+              </select>
+              <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="pt-4 flex gap-3">
+            <button type="button" onClick={onClose} className="btn-ghost flex-1">Cancel</button>
+            <button type="submit" className="btn-primary flex-2 py-3 rounded-xl shadow-lg shadow-primary/20">Create Reminder</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
 
 export default function Reminders() {
+  const [modal, setModal] = useState(false);
   const [reminders, setReminders] = useState([
     { id: 'rem-1', title: 'Equipment Service', description: 'Main xray machine scheduled for maintenance.', type: 'warning', date: '2026-03-25' },
     { id: 'rem-2', title: 'Staff Training', description: 'New hygiene protocols workshop for all assistants.', type: 'info', date: '2026-03-22' },
@@ -101,15 +234,25 @@ export default function Reminders() {
           </h1>
           <p className="section-subtitle text-xs md:text-sm">Stay updated on critical license expiries and operational tasks</p>
         </div>
-        {reminders.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
           <button 
-            onClick={markAllRead}
-            className="btn-primary w-full sm:w-auto justify-center py-2.5 text-sm shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95"
+            onClick={() => setModal(true)}
+            className="btn-outline w-full sm:w-auto justify-center py-2.5 text-sm transition-all hover:scale-105 active:scale-95"
           >
-            <CheckCircle2 size={16} /> Mark All as Read
+            <Plus size={16} /> Add Reminder
           </button>
-        )}
+          {reminders.length > 0 && (
+            <button 
+              onClick={markAllRead}
+              className="btn-primary w-full sm:w-auto justify-center py-2.5 text-sm shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95"
+            >
+              <CheckCircle2 size={16} /> Mark All as Read
+            </button>
+          )}
+        </div>
       </div>
+
+      {modal && <CreateReminderModal onClose={() => setModal(false)} onSave={(rem) => setReminders(prev => [rem, ...prev])} />}
 
       <div className="grid grid-cols-1 gap-4">
         {reminders.length === 0 ? (

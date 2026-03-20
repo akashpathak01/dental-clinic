@@ -13,13 +13,17 @@ const MOCK_USERS = [
 ];
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const saved = localStorage.getItem('dental-user');
+    return saved ? JSON.parse(saved) : null;
+  });
   const [error, setError] = useState('');
 
   const login = (email, password) => {
     const found = MOCK_USERS.find(u => u.email === email && u.password === password);
     if (found) {
       const { password: _, ...safeUser } = found;
+      localStorage.setItem('dental-user', JSON.stringify(safeUser));
       setUser(safeUser);
       setError('');
       return true;
@@ -28,10 +32,18 @@ export function AuthProvider({ children }) {
     return false;
   };
 
-  const logout = () => setUser(null);
+  const logout = () => {
+    localStorage.removeItem('dental-user');
+    setUser(null);
+  };
 
   const updateUser = (data) => {
-    setUser(prev => prev ? { ...prev, ...data } : null);
+    setUser(prev => {
+      if (!prev) return null;
+      const updated = { ...prev, ...data };
+      localStorage.setItem('dental-user', JSON.stringify(updated));
+      return updated;
+    });
   };
 
   return (

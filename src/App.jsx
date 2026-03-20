@@ -19,6 +19,8 @@ import Reminders from './pages/Reminders';
 import Settings from './pages/Settings';
 import Salaries from './pages/Salaries';
 import LabPayments from './pages/LabPayments';
+import LeaveBalanceManagement from './pages/LeaveBalanceManagement';
+import FinancialAnalytics from './pages/FinancialAnalytics';
 
 function ProtectedRoutes() {
   const { user } = useAuth();
@@ -33,10 +35,11 @@ function ProtectedRoutes() {
         <Route path="/laboratories" element={<Laboratories />} />
         <Route path="/vendors" element={<Vendors />} />
         <Route path="/financials" element={<Financials />} />
-        <Route path="/analytics" element={<Financials />} />
+        <Route path="/analytics" element={<FinancialAnalytics />} />
         <Route path="/employees" element={<Employees />} />
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/leaves" element={<Leaves />} />
+        <Route path="/leave-balance" element={<LeaveBalanceManagement />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/reminders" element={<Reminders />} />
         <Route path="/settings" element={<Settings />} />

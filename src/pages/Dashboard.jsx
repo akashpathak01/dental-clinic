@@ -70,10 +70,10 @@ function AdminDashboard() {
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 md:gap-4">
         <StatCard icon={Clock} label="Pending Lab Cases" value={pendingCases} change="+2 this week" gradient="bg-gradient-teal" />
         <StatCard icon={AlertCircle} label="Unpaid Lab Cases" value={unpaidCases} gradient="bg-gradient-to-br from-amber-400 to-orange-500" />
-        <StatCard icon={Receipt} label="Unpaid Expenses" value={`SAR ${(totalUnpaidExpenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-red-400 to-red-600" />
-        <StatCard icon={TrendingUp} label="Monthly Income" value={`SAR ${(monthlyIncome/1000).toFixed(0)}K`} change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
-        <StatCard icon={DollarSign} label="Monthly Expenses" value={`SAR ${(monthlyExpenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-blue-400 to-blue-600" />
-        <StatCard icon={Activity} label="Net Profit" value={`SAR ${(profit/1000).toFixed(0)}K`} change="+8.1%" gradient="bg-gradient-to-br from-purple-400 to-purple-600" />
+        <StatCard icon={Receipt} label="Unpaid Expenses" value={`BHD ${(totalUnpaidExpenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-red-400 to-red-600" />
+        <StatCard icon={TrendingUp} label="Monthly Income" value={`BHD ${(monthlyIncome/1000).toFixed(0)}K`} change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
+        <StatCard icon={DollarSign} label="Monthly Expenses" value={`BHD ${(monthlyExpenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-blue-400 to-blue-600" />
+        <StatCard icon={Activity} label="Net Profit" value={`BHD ${(profit/1000).toFixed(0)}K`} change="+8.1%" gradient="bg-gradient-to-br from-purple-400 to-purple-600" />
       </div>
 
       {/* Charts Row 1 */}
@@ -101,7 +101,7 @@ function AdminDashboard() {
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
-              <Tooltip formatter={v => [`SAR ${v.toLocaleString()}`, '']} contentStyle={{ borderRadius: 12, border: '1px solid #f0f0f0', fontSize: 12 }} />
+              <Tooltip formatter={v => [`BHD ${v.toLocaleString()}`, '']} contentStyle={{ borderRadius: 12, border: '1px solid #f0f0f0', fontSize: 12 }} />
               <Area type="monotone" dataKey="revenue" stroke="#2F5D90" strokeWidth={2} fill="url(#rev)" name="Revenue" />
               <Area type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={2} fill="url(#exp)" name="Expenses" />
               <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -128,7 +128,7 @@ function AdminDashboard() {
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `${v/1000}K`} />
-              <Tooltip formatter={v => [`SAR ${v.toLocaleString()}`, 'Profit']} contentStyle={{ borderRadius: 12, border: '1px solid #f0f0f0', fontSize: 12 }} />
+              <Tooltip formatter={v => [`BHD ${v.toLocaleString()}`, 'Profit']} contentStyle={{ borderRadius: 12, border: '1px solid #f0f0f0', fontSize: 12 }} />
               <Bar dataKey="profit" fill="url(#profitGrad)" radius={[6, 6, 0, 0]} name="Profit" />
             </BarChart>
           </ResponsiveContainer>
@@ -283,8 +283,8 @@ function ManagerDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={Clock} label="Pending Cases" value={pending} gradient="bg-gradient-teal" />
         <StatCard icon={AlertCircle} label="Unpaid Lab Cases" value={unpaid} gradient="bg-gradient-to-br from-amber-400 to-orange-500" />
-        <StatCard icon={Receipt} label="Monthly Expenses" value={`SAR ${(expenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-red-400 to-red-600" />
-        <StatCard icon={TrendingUp} label="Monthly Income" value="SAR 94K" change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
+        <StatCard icon={Receipt} label="Monthly Expenses" value={`BHD ${(expenses/1000).toFixed(0)}K`} gradient="bg-gradient-to-br from-red-400 to-red-600" />
+        <StatCard icon={TrendingUp} label="Monthly Income" value="BHD 94K" change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
       </div>
       <div className="card">
         <h3 className="font-semibold text-gray-800 text-sm mb-4">Revenue vs Expenses</h3>
@@ -398,9 +398,9 @@ function AccountantDashboard() {
         <p className="section-subtitle">Financial overview • March 2026</p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard icon={TrendingUp} label="Monthly Revenue" value="SAR 94K" change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
-        <StatCard icon={Receipt} label="Monthly Expenses" value="SAR 52K" gradient="bg-gradient-to-br from-red-400 to-red-600" />
-        <StatCard icon={DollarSign} label="Net Profit" value="SAR 23K" change="+8.1%" gradient="bg-gradient-teal" />
+        <StatCard icon={TrendingUp} label="Monthly Revenue" value="BHD 94K" change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
+        <StatCard icon={Receipt} label="Monthly Expenses" value="BHD 52K" gradient="bg-gradient-to-br from-red-400 to-red-600" />
+        <StatCard icon={DollarSign} label="Net Profit" value="BHD 23K" change="+8.1%" gradient="bg-gradient-teal" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="card">

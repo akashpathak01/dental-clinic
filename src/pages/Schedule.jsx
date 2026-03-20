@@ -1,47 +1,161 @@
 import React, { useState } from 'react';
 import { SCHEDULES as INITIAL_SCHEDULES, EMPLOYEES } from '../data/mockData';
-import { Plus, Trash2, CalendarDays, Clock, X } from 'lucide-react';
+import { Plus, Trash2, CalendarDays, Clock, X, Check } from 'lucide-react';
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function ScheduleModal({ onClose, onSave }) {
-  const [form, setForm] = useState({ employeeId: '', date: '', startTime: '08:00', endTime: '16:00' });
+  const today = new Date().toISOString().split('T')[0];
+  const nextMonth = new Date();
+  nextMonth.setMonth(nextMonth.getMonth() + 1);
+  const nextMonthStr = nextMonth.toISOString().split('T')[0];
+
+  const [form, setForm] = useState({
+    branch: 'Tubli',
+    employeeId: '',
+    startDate: today,
+    endDate: nextMonthStr,
+    daysOfWeek: ['Sun', 'Tue', 'Thu'],
+    startTime: '09:00',
+    endTime: '17:00'
+  });
+
   const update = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const toggleDay = (day) => {
+    setForm(f => ({
+      ...f,
+      daysOfWeek: f.daysOfWeek.includes(day)
+        ? f.daysOfWeek.filter(d => d !== day)
+        : [...f.daysOfWeek, day]
+    }));
+  };
+
+  const getSelectedDates = () => {
+    const start = new Date(form.startDate);
+    const end = new Date(form.endDate);
+    const dates = [];
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return [];
+    
+    let current = new Date(start);
+    while (current <= end) {
+      const dayName = DAYS[current.getDay()];
+      if (form.daysOfWeek.includes(dayName)) {
+        dates.push(current.toISOString().split('T')[0]);
+      }
+      current.setDate(current.getDate() + 1);
+    }
+    return dates;
+  };
+
+  const selectedDates = getSelectedDates();
   const employee = EMPLOYEES.find(e => e.id === parseInt(form.employeeId));
+
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content max-w-sm" onClick={e => e.stopPropagation()}>
+      <div className="modal-content max-w-2xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-bold text-gray-800">Assign Schedule</h2>
-          <button onClick={onClose} className="btn-icon text-gray-400"><X size={18} /></button>
+          <h2 className="text-xl font-bold text-gray-800">Create Multi-Day Schedule</h2>
+          <button onClick={onClose} className="btn-icon text-gray-400"><X size={20} /></button>
         </div>
-        <div className="px-6 py-4 space-y-4">
-          <div>
-            <label className="input-label">Employee *</label>
-            <select value={form.employeeId} onChange={e => update('employeeId', e.target.value)} className="select">
-              <option value="">Select employee...</option>
-              {EMPLOYEES.map(e => <option key={e.id} value={e.id}>{e.name} ({e.jobTitle})</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="input-label">Date *</label>
-            <input type="date" value={form.date} onChange={e => update('date', e.target.value)} className="input" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        
+        <div className="p-6 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label className="input-label text-xs">Start Time</label>
-              <input type="time" value={form.startTime} onChange={e => update('startTime', e.target.value)} className="input text-sm" />
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Branch *</label>
+              <select value={form.branch} onChange={e => update('branch', e.target.value)} className="input appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%20fill%3D%22none%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:1em_1em] bg-[right_0.75rem_center] bg-no-repeat pr-10">
+                <option value="Tubli">Tubli</option>
+                <option value="Manama">Manama</option>
+              </select>
             </div>
             <div>
-              <label className="input-label text-xs">End Time</label>
-              <input type="time" value={form.endTime} onChange={e => update('endTime', e.target.value)} className="input text-sm" />
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Employee *</label>
+              <select value={form.employeeId} onChange={e => update('employeeId', e.target.value)} className="input appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%20fill%3D%22none%22%20stroke%3D%22%236b7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:1em_1em] bg-[right_0.75rem_center] bg-no-repeat pr-10">
+                <option value="">Select employee...</option>
+                {EMPLOYEES.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+              </select>
             </div>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Start Date *</label>
+              <input type="date" value={form.startDate} onChange={e => update('startDate', e.target.value)} className="input" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">End Date *</label>
+              <input type="date" value={form.endDate} onChange={e => update('endDate', e.target.value)} className="input" />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Days of Week *</label>
+            <div className="flex flex-wrap gap-2.5">
+              {DAYS.map(day => (
+                <button
+                  key={day}
+                  onClick={() => toggleDay(day)}
+                  className={`px-4 py-2.5 rounded-full border text-sm font-medium flex items-center gap-2 transition-all
+                    ${form.daysOfWeek.includes(day) 
+                      ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm' 
+                      : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                    }`}
+                >
+                  <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all
+                    ${form.daysOfWeek.includes(day) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-300'}`}>
+                    {form.daysOfWeek.includes(day) && <Check size={10} className="text-white" />}
+                  </div>
+                  {day}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Shift Start Time *</label>
+              <input type="time" value={form.startTime} onChange={e => update('startTime', e.target.value)} className="input" />
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Shift End Time *</label>
+              <input type="time" value={form.endTime} onChange={e => update('endTime', e.target.value)} className="input" />
+            </div>
+          </div>
+
+          <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex gap-4">
+             <div className="stat-icon bg-white shadow-sm text-gray-400">
+                <CalendarDays size={20} />
+             </div>
+             <div>
+                <p className="font-bold text-gray-800 text-sm">Preview</p>
+                <p className="text-gray-500 text-xs mt-1 leading-relaxed">
+                  Creating <span className="font-semibold text-gray-900">{selectedDates.length}</span> schedule entries 
+                  from <span className="font-semibold text-gray-900">{form.startTime}</span> to <span className="font-semibold text-gray-900">{form.endTime}</span> on selected days 
+                  between <span className="font-semibold text-gray-900">{form.startDate}</span> and <span className="font-semibold text-gray-900">{form.endDate}</span>.
+                </p>
+             </div>
+          </div>
         </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3">
-          <button onClick={onClose} className="btn-ghost">Cancel</button>
-          <button onClick={() => {
-            if (!form.employeeId || !form.date) return;
-            onSave({ ...form, id: Date.now(), employeeName: employee?.name || '' });
-          }} className="btn-primary">Assign Schedule</button>
+
+        <div className="px-6 py-5 border-t border-gray-100 flex justify-end">
+          <button 
+            disabled={!form.employeeId || selectedDates.length === 0}
+            onClick={() => {
+              const newSchedules = selectedDates.map(date => ({
+                id: Math.random().toString(36).substr(2, 9),
+                employeeId: parseInt(form.employeeId),
+                employeeName: employee?.name || '',
+                date,
+                startTime: form.startTime,
+                endTime: form.endTime,
+                branch: form.branch
+              }));
+              onSave(newSchedules);
+            }} 
+            className="btn-secondary px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-blue-900/20"
+          >
+            Create {selectedDates.length} Schedules
+          </button>
         </div>
       </div>
     </div>
@@ -58,7 +172,7 @@ export default function Schedule() {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {modal && <ScheduleModal onClose={() => setModal(false)} onSave={(s) => { setSchedules(prev => [...prev, s]); setModal(false); }} />}
+      {modal && <ScheduleModal onClose={() => setModal(false)} onSave={(newSchedules) => { setSchedules(prev => [...prev, ...newSchedules]); setModal(false); }} />}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

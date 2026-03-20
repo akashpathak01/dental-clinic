@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { EXPENSES as INITIAL_EXPENSES, VENDORS } from '../data/mockData';
-import { Calendar, User, Hash, CreditCard, Tag, AlertCircle, Trash2, Edit2, Search, X, Upload, Download, Plus, FileText, CheckCircle } from 'lucide-react';
+import { Calendar, User, Hash, CreditCard, Tag, AlertCircle, Trash2, Edit2, Search, X, Upload, Download, Plus, FileText, CheckCircle, MapPin } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
 import { exportToCSV } from '../utils/exportUtils';
 import { useRef } from 'react';
@@ -9,14 +9,24 @@ import FileUpload from '../components/FileUpload';
 const VENDOR_CATEGORIES = ['Medical Supplies', 'Equipment', 'Cleaning', 'Utilities', 'Others'];
 
 function ExpenseModal({ item, onClose, onSave }) {
-  const [form, setForm] = useState(item || {
+  const initialData = {
     date: new Date().toISOString().split('T')[0],
+    branch: 'Tubli Branch',
     vendorCategory: '',
     vendor: '',
     invoiceNumber: '',
     amount: '',
     paymentStatus: 'Unpaid',
     attachments: []
+  };
+
+  const [form, setForm] = useState(() => {
+    if (!item) return initialData;
+    return {
+      ...initialData,
+      ...item,
+      attachments: Array.isArray(item.attachments) ? item.attachments : []
+    };
   });
 
   const handleSubmit = (e) => {
@@ -30,14 +40,14 @@ function ExpenseModal({ item, onClose, onSave }) {
     <div className="modal-overlay z-[100]" onClick={onClose}>
       <div className="modal-content max-w-2xl bg-white overflow-hidden shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gradient-header px-6 py-5 flex items-center justify-between text-white border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-soft">
-              <CreditCard size={20} />
+        <div className="bg-[#F59E0B] px-6 py-6 flex items-center justify-between text-white border-b border-orange-400/20">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-inner">
+              <CreditCard size={24} className="text-white" />
             </div>
             <div>
-              <h2 className="font-bold text-lg leading-tight">{item ? 'Edit Expense Record' : 'Record New Expense'}</h2>
-              <p className="text-[10px] text-white/80 uppercase tracking-widest font-bold">Financial Management</p>
+              <h2 className="font-bold text-xl leading-none">{item ? 'Update Expense Record' : 'Record New Expense'}</h2>
+              <p className="text-[10px] text-white/80 uppercase tracking-[0.2em] font-bold mt-1.5">Financial Management</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/70 hover:text-white">
@@ -53,7 +63,7 @@ function ExpenseModal({ item, onClose, onSave }) {
                 <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Transaction Details</h3>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
                     <Calendar size={13} className="text-primary" /> Expense Date
@@ -65,6 +75,19 @@ function ExpenseModal({ item, onClose, onSave }) {
                     onChange={e => update('date', e.target.value)} 
                     className="input w-full bg-gray-50/50" 
                   />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
+                    <MapPin size={13} className="text-orange-500" /> Branch
+                  </label>
+                  <select 
+                    value={form.branch} 
+                    onChange={e => update('branch', e.target.value)} 
+                    className="select w-full bg-gray-50/50 rounded-xl border-gray-200"
+                  >
+                    <option value="Tubli Branch">Tubli Branch</option>
+                    <option value="Manama Branch">Manama Branch</option>
+                  </select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
@@ -137,10 +160,10 @@ function ExpenseModal({ item, onClose, onSave }) {
             <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 flex flex-col md:flex-row gap-6">
               <div className="flex-1 space-y-1.5 focus-within:z-10">
                 <label className="text-[11px] font-bold text-gray-500 uppercase flex items-center gap-1.5">
-                  Amount (SAR)
+                  Amount (BHD)
                 </label>
                 <div className="flex items-center bg-white border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
-                  <span className="px-3 py-2.5 bg-gray-50/50 border-r border-gray-100 text-gray-400 font-bold text-xs shrink-0">SAR</span>
+                  <span className="px-3 py-2.5 bg-gray-50/50 border-r border-gray-100 text-gray-400 font-bold text-xs shrink-0">BHD</span>
                   <input 
                     type="number" 
                     required
@@ -160,10 +183,10 @@ function ExpenseModal({ item, onClose, onSave }) {
                       key={status}
                       type="button"
                       onClick={() => update('paymentStatus', status)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all duration-300 ${
                         form.paymentStatus === status 
-                          ? status === 'Paid' ? 'bg-emerald-500 text-white shadow-md' : 'bg-rose-500 text-white shadow-md'
-                          : 'text-gray-400 hover:bg-gray-50'
+                          ? status === 'Paid' ? 'bg-[#10B981] text-white shadow-lg' : 'bg-[#F43F5E] text-white shadow-lg'
+                          : 'bg-gray-50 text-gray-400 hover:bg-gray-100 uppercase tracking-widest'
                       }`}
                     >
                       {status}
@@ -174,9 +197,9 @@ function ExpenseModal({ item, onClose, onSave }) {
             </div>
           </div>
 
-          <div className="px-6 py-5 bg-gray-50 border-t border-gray-100 flex gap-3">
-            <button type="button" onClick={onClose} className="btn-ghost flex-1 py-3 text-sm rounded-2xl">Discard</button>
-            <button type="submit" className="btn-primary flex-[2] py-3 text-sm rounded-2xl shadow-lg shadow-primary/20">
+          <div className="px-8 py-6 bg-gray-50 border-t border-gray-100 flex items-center gap-4">
+            <button type="button" onClick={onClose} className="px-8 py-3.5 text-sm font-bold text-gray-400 hover:text-gray-600 transition-colors">Discard</button>
+            <button type="submit" className="flex-1 py-4 bg-[#F59E0B] hover:bg-[#D97706] text-white font-bold rounded-2xl shadow-lg shadow-orange-500/20 transition-all active:scale-[0.98]">
               {item ? 'Update Expense' : 'Confirm Expense'}
             </button>
           </div>
@@ -289,8 +312,8 @@ export default function Expenses() {
           <p className="section-subtitle text-xs md:text-sm text-gray-400">{expenses.length} total records</p>
         </div>
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-          <button onClick={() => setModal('add')} className="btn-primary col-span-2 sm:w-auto order-first sm:order-last justify-center py-2.5 text-xs md:text-sm font-bold shadow-md shadow-primary/20">
-            <Plus size={18} /> Add Record
+          <button onClick={() => setModal('add')} className="btn-primary col-span-2 sm:w-auto order-first sm:order-last justify-center py-2.5 text-xs md:text-sm font-bold shadow-md shadow-primary/20 gap-2">
+            <Plus size={18} /> New Expense
           </button>
           <button onClick={handleImportClick} className="btn-ghost btn-sm border border-gray-100 justify-center py-2 text-[10px] md:text-sm flex-grow sm:flex-grow-0">
             <Upload size={14} /> Import
@@ -302,17 +325,19 @@ export default function Expenses() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 overflow-x-auto pb-1 scrollbar-hide">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total Volume', value: (expenses.reduce((a,e)=>a+e.amount,0)/1000).toFixed(1), color: 'text-gray-800' },
-          { label: 'Settled', value: (totalPaid/1000).toFixed(1), color: 'text-emerald-500' },
-          { label: 'Outstanding', value: (totalUnpaid/1000).toFixed(1), color: 'text-rose-500' }
+          { label: 'Total Volume', value: (expenses.reduce((a,e)=>a+e.amount,0)/1000).toFixed(1) + 'K', color: 'slate' },
+          { label: 'Settled', value: (totalPaid/1000).toFixed(1) + 'K', color: 'emerald' },
+          { label: 'Outstanding', value: (totalUnpaid/1000).toFixed(1) + 'K', color: 'rose' },
+          { label: 'Recordings', value: expenses.length, color: 'orange' }
         ].map((stat, i) => (
-          <div key={i} className="card p-4 text-center sm:text-left min-w-[140px] flex-shrink-0 sm:flex-shrink">
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">{stat.label}</p>
-            <p className={`text-xl md:text-2xl font-bold ${stat.color} font-heading`}>
-              <span className="text-[10px] text-gray-300 mr-1">SAR</span>{stat.value}K
-            </p>
+          <div key={i} className={`card border-none shadow-sm ${stat.color === 'slate' ? 'bg-[#F2F4F7]' : stat.color === 'orange' ? 'bg-[#FFF9F2]' : stat.color === 'emerald' ? 'bg-[#F0FDF4]' : 'bg-[#FFF1F2]'} p-6 rounded-[2rem] text-left hover:scale-[1.03] hover:shadow-xl transition-all duration-300 cursor-pointer animate-in fade-in slide-in-from-bottom-4`} style={{ animationDelay: `${i * 100}ms` }}>
+             <p className={`text-[11px] font-bold ${stat.color === 'slate' ? 'text-slate-500' : stat.color === 'orange' ? 'text-orange-500' : stat.color === 'emerald' ? 'text-emerald-500' : 'text-rose-500'} uppercase tracking-[0.2em]`}>{stat.label}</p>
+             <p className={`text-3xl font-bold ${stat.color === 'slate' ? 'text-slate-900' : stat.color === 'orange' ? 'text-orange-500' : stat.color === 'emerald' ? 'text-emerald-500' : 'text-rose-500'} mt-4 tracking-tight flex items-baseline gap-1`}>
+               {stat.label !== 'Recordings' && <span className="text-xs opacity-40 uppercase font-black">BHD</span>}
+               {stat.value}
+             </p>
           </div>
         ))}
       </div>
@@ -345,7 +370,7 @@ export default function Expenses() {
                 <th className="px-6 py-4">Financial Category</th>
                 <th className="px-6 py-4 text-left">Entity / Vendor</th>
                 <th className="hidden lg:table-cell px-6 py-4">Invoice #</th>
-                <th className="px-6 py-4 text-right">Amount (SAR)</th>
+                <th className="px-6 py-4 text-right">Amount (BHD)</th>
                 <th className="px-6 py-4 text-center">Status</th>
                 <th className="px-6 py-4 text-center">Manage</th>
               </tr>
@@ -412,7 +437,7 @@ export default function Expenses() {
                </div>
                <div className="text-right">
                  <p className="text-xs text-gray-400 font-bold uppercase tracking-widest leading-none mb-1">Total</p>
-                 <p className="text-sm font-black text-gray-800"><span className="text-[10px] text-gray-300 mr-1">SAR</span>{e.amount.toLocaleString()}</p>
+                 <p className="text-sm font-black text-gray-800"><span className="text-[10px] text-gray-300 mr-1">BHD</span>{e.amount.toLocaleString()}</p>
                </div>
             </div>
 

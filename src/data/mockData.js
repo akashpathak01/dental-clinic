@@ -23,6 +23,41 @@ export const EMPLOYEES = [
   { id: 4, name: 'Dr. Khalid Amir', idNumber: 'SA-10045678', jobTitle: 'Dentist', licenseExpiry: '2025-11-30', visaExpiry: '2026-01-20', startDate: '2021-09-15', role: 'dentist' },
   { id: 5, name: 'Nora Al-Sayed', idNumber: 'SA-10056789', jobTitle: 'Dental Assistant', licenseExpiry: '2026-03-22', visaExpiry: 'N/A', startDate: '2023-02-01', role: 'assistant' },
   { id: 6, name: 'Omar Khalil', idNumber: 'SA-10067890', jobTitle: 'Accountant', licenseExpiry: 'N/A', visaExpiry: '2025-09-10', startDate: '2022-11-01', role: 'accountant' },
+  { id: 7, name: 'Dr. Talal Al-Alawi', idNumber: 'SA-10078901', jobTitle: 'Dentist', licenseExpiry: '2026-12-15', visaExpiry: 'N/A', startDate: '2020-05-10', role: 'dentist' },
+  { id: 8, name: 'Ma Cristina Azada', idNumber: 'SA-10089012', jobTitle: 'Dental Assistant', licenseExpiry: '2025-06-20', visaExpiry: '2025-10-15', startDate: '2021-02-01', role: 'assistant' },
+];
+
+export const LEAVE_BALANCES = [
+  {
+    employeeId: 7,
+    employeeName: 'Dr. Talal Al-Alawi',
+    annual: { total: 30, used: 0, remaining: 30 },
+    sick: { total: 0, used: 0, remaining: 0 },
+    relativesDeath: { total: 0, used: 0, remaining: 0 },
+    hajj: { total: 0, used: 0, remaining: 0 },
+    marriage: { total: 0, used: 0, remaining: 0 },
+    others: { total: 0, used: 0, remaining: 0 },
+  },
+  {
+    employeeId: 8,
+    employeeName: 'Ma Cristina Azada',
+    annual: { total: 30, used: 0, remaining: 30 },
+    sick: { total: 15, used: 0, remaining: 15 },
+    relativesDeath: { total: 0, used: 0, remaining: 0 },
+    hajj: { total: 0, used: 0, remaining: 0 },
+    marriage: { total: 0, used: 0, remaining: 0 },
+    others: { total: 0, used: 0, remaining: 0 },
+  },
+  {
+    employeeId: 1,
+    employeeName: 'Dr. Ahmed Al-Rashid',
+    annual: { total: 30, used: 5, remaining: 25 },
+    sick: { total: 15, used: 2, remaining: 13 },
+    relativesDeath: { total: 3, used: 0, remaining: 3 },
+    hajj: { total: 30, used: 0, remaining: 30 },
+    marriage: { total: 15, used: 0, remaining: 15 },
+    others: { total: 5, used: 1, remaining: 4 },
+  },
 ];
 
 export const LAB_CASES = [
@@ -64,12 +99,27 @@ export const SCHEDULES = [
 ];
 
 export const REVENUE_DATA = [
-  { month: 'Oct', revenue: 68000, expenses: 42000, salaries: 18000 },
-  { month: 'Nov', revenue: 75000, expenses: 39000, salaries: 18000 },
-  { month: 'Dec', revenue: 82000, expenses: 51000, salaries: 18000 },
-  { month: 'Jan', revenue: 71000, expenses: 44000, salaries: 18500 },
-  { month: 'Feb', revenue: 89000, expenses: 47000, salaries: 18500 },
-  { month: 'Mar', revenue: 94000, expenses: 52000, salaries: 19000 },
+  { month: 'Apr', revenue: 62000, expenses: 38000, salaries: 18000 },
+  { month: 'May', revenue: 65000, expenses: 40000, salaries: 18000 },
+  { month: 'Jun', revenue: 68000, expenses: 42000, salaries: 18000 },
+  { month: 'Jul', revenue: 75000, expenses: 39000, salaries: 18000 },
+  { month: 'Aug', revenue: 82000, expenses: 51000, salaries: 18000 },
+  { month: 'Sep', revenue: 71000, expenses: 44000, salaries: 18500 },
+  { month: 'Oct', revenue: 89000, expenses: 47000, salaries: 18500 },
+  { month: 'Nov', revenue: 94000, expenses: 52000, salaries: 19000 },
+  { month: 'Dec', revenue: 98000, expenses: 48000, salaries: 20000 },
+  { month: 'Jan', revenue: 105000, expenses: 55000, salaries: 21000 },
+  { month: 'Feb', revenue: 112000, expenses: 58000, salaries: 21000 },
+  { month: 'Mar', revenue: 118000, expenses: 62000, salaries: 22000 },
+];
+
+export const PAYMENT_METHODS = [
+  { name: 'Cash', value: 65, color: '#1E3A8A' },
+  { name: 'Bank Transfer', value: 35, color: '#F97316' },
+];
+
+export const PAYMENT_STATUS_DIST = [
+  { name: 'Paid', value: 95, color: '#10B981' },
 ];
 
 export const EXPENSE_CATEGORIES = [
@@ -105,10 +155,12 @@ export const ROLE_NAV = {
     { label: 'Laboratories', path: '/laboratories', icon: 'Building2' },
     { label: 'Vendors', path: '/vendors', icon: 'Store' },
     { label: 'Financials', path: '/financials', icon: 'TrendingUp' },
+    { label: 'Financial Analytics', path: '/analytics', icon: 'BarChart3' },
     { label: 'Lab Payments', path: '/lab-payments', icon: 'CreditCard' },
     { label: 'Employees', path: '/employees', icon: 'Users' },
     { label: 'Schedule', path: '/schedule', icon: 'CalendarDays' },
     { label: 'Leave Requests', path: '/leaves', icon: 'ClipboardList' },
+    { label: 'Leave Balance', path: '/leave-balance', icon: 'ShieldCheck' },
     { label: 'Reports', path: '/reports', icon: 'BarChart3' },
     { label: 'Reminders', path: '/reminders', icon: 'Bell' },
   ],
@@ -118,6 +170,7 @@ export const ROLE_NAV = {
     { label: 'Expenses', path: '/expenses', icon: 'Receipt' },
     { label: 'Schedule', path: '/schedule', icon: 'CalendarDays' },
     { label: 'Leave Approvals', path: '/leaves', icon: 'ClipboardList' },
+    { label: 'Leave Balance', path: '/leave-balance', icon: 'ShieldCheck' },
     { label: 'Reports', path: '/reports', icon: 'BarChart3' },
     { label: 'Lab Payments', path: '/lab-payments', icon: 'CreditCard' },
   ],
@@ -143,8 +196,6 @@ export const ROLE_NAV = {
   accountant: [
     { label: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard' },
     { label: 'Expenses', path: '/expenses', icon: 'Receipt' },
-    { label: 'Revenue', path: '/financials', icon: 'TrendingUp' },
-    { label: 'Salaries', path: '/salaries', icon: 'Wallet' },
     { label: 'Financial Analytics', path: '/analytics', icon: 'BarChart3' },
     { label: 'Reports', path: '/reports', icon: 'FileText' },
     { label: 'Lab Payments', path: '/lab-payments', icon: 'CreditCard' },
@@ -165,6 +216,7 @@ export const ROLE_PERMISSIONS = {
     leaves: ['view', 'create', 'edit', 'delete', 'export'],
     reports: ['view', 'create', 'edit', 'delete', 'export'],
     labPayments: ['view', 'create', 'edit', 'delete', 'export'],
+    analytics: ['view', 'export'],
     reminders: ['view', 'create', 'edit', 'delete', 'export'],
     settings: ['view', 'create', 'edit', 'delete', 'export'],
   },
@@ -212,6 +264,7 @@ export const ROLE_PERMISSIONS = {
     financials: ['view', 'export'],
     reports: ['view', 'export'],
     labPayments: ['view', 'create', 'edit', 'export'],
+    analytics: ['view', 'export'],
     settings: ['view'],
   },
 };
