@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { LAB_CASES, LABS } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
-import { Search, Filter, Download, Eye, Edit2, Trash2, CheckCircle, FlaskConical, Plus, Calendar, MapPin, Hash, User, Activity, CreditCard, ChevronRight, Clock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Search, Filter, Download, Eye, Edit2, Trash2, CheckCircle, FlaskConical, Plus, Calendar, MapPin, Hash, User, Activity, CreditCard, ChevronRight, Clock, Camera, Upload, X as CloseIcon, CheckCircle2 } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import ConfirmModal from '../components/ConfirmModal';
-import { Camera, Upload, X as CloseIcon, CheckCircle2 } from 'lucide-react';
 import { exportToCSV } from '../utils/exportUtils';
-import { useRef } from 'react';
 import FileUpload from '../components/FileUpload';
 
 function StatusBadge({ status }) {
@@ -45,7 +43,7 @@ function LabCaseModal({ caseItem, onClose, onSave }) {
     pickupDate: '',
     deliveryDate: '',
     notes: '',
-    branch: 'Main Branch',
+    branch: 'Tubli Branch',
     images: []
   });
   const [images, setImages] = useState(form.images || []);
@@ -365,6 +363,16 @@ export default function LabCases() {
   const [importing, setImporting] = useState(false);
   const [showImportSuccess, setShowImportSuccess] = useState(false);
   const fileInputRef = useRef(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('action') === 'add') {
+      setModal('add');
+      // Clear the parameter so it doesn't reopen on refresh
+      navigate('/lab-cases', { replace: true });
+    }
+  }, [location, navigate]);
 
   const statuses = ['All', 'Pending', 'Picked Up', 'In Lab', 'Delivered', 'Completed'];
   const payStatuses = ['All', 'Paid', 'Unpaid'];

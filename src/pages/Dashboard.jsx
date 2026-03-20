@@ -57,7 +57,7 @@ function AdminDashboard() {
           <p className="section-subtitle text-xs md:text-sm">Overview of clinic operations • March 2026</p>
         </div>
         <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-          <button onClick={() => navigate('/add-lab-case')} className="btn-primary flex-1 sm:flex-none justify-center py-2 text-xs md:text-sm">
+          <button onClick={() => navigate('/lab-cases?action=add')} className="btn-primary flex-1 sm:flex-none justify-center py-2 text-xs md:text-sm">
             <Plus size={15} /> Add Case
           </button>
           <button onClick={() => navigate('/expenses')} className="btn-outline flex-1 sm:flex-none justify-center py-2 text-xs md:text-sm">
@@ -321,7 +321,7 @@ function SecretaryDashboard() {
           <h1 className="section-title">Secretary Dashboard</h1>
           <p className="section-subtitle">Daily clinic operations • March 2026</p>
         </div>
-        <button onClick={() => navigate('/add-lab-case')} className="btn-primary">
+        <button onClick={() => navigate('/lab-cases?action=add')} className="btn-primary">
           <Plus size={15} /> New Lab Case
         </button>
       </div>
@@ -397,7 +397,7 @@ function AccountantDashboard() {
         <h1 className="section-title">Accountant Dashboard</h1>
         <p className="section-subtitle">Financial overview • March 2026</p>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard icon={TrendingUp} label="Monthly Revenue" value="SAR 94K" change="+6.2%" gradient="bg-gradient-to-br from-emerald-400 to-emerald-600" />
         <StatCard icon={Receipt} label="Monthly Expenses" value="SAR 52K" gradient="bg-gradient-to-br from-red-400 to-red-600" />
         <StatCard icon={DollarSign} label="Net Profit" value="SAR 23K" change="+8.1%" gradient="bg-gradient-teal" />

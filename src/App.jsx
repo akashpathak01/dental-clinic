@@ -7,7 +7,6 @@ import LoginPage from './pages/LoginPage';
 // Page imports
 import Dashboard from './pages/Dashboard';
 import LabCases from './pages/LabCases';
-import AddLabCase from './pages/AddLabCase';
 import Expenses from './pages/Expenses';
 import Laboratories from './pages/Laboratories';
 import Vendors from './pages/Vendors';
@@ -30,7 +29,6 @@ function ProtectedRoutes() {
       <Routes>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/lab-cases" element={<LabCases />} />
-        <Route path="/add-lab-case" element={<AddLabCase />} />
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/laboratories" element={<Laboratories />} />
         <Route path="/vendors" element={<Vendors />} />

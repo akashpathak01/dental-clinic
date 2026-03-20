@@ -59,21 +59,21 @@ function AddPaymentModal({ onClose, onSave }) {
 
   return (
     <div className="modal-overlay z-[100]" onClick={onClose}>
-      <div className="modal-content max-w-2xl bg-white overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="bg-gradient-header px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+      <div className="modal-content w-[95%] sm:max-w-2xl bg-white overflow-hidden max-h-[95vh] flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="bg-gradient-header px-5 py-4 md:px-6 md:py-5 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shadow-soft">
-              <CreditCard size={20} />
+            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shadow-soft">
+              <CreditCard size={18} className="md:w-[20px]" />
             </div>
             <div>
-              <h2 className="font-bold text-white text-lg">Add Lab Payment</h2>
-              <p className="text-xs text-white/80">Record a new payment for multiple cases</p>
+              <h2 className="font-bold text-white text-base md:text-lg tracking-tight">Add Lab Payment</h2>
+              <p className="text-[10px] md:text-xs text-white/80">Record a new payment for multiple cases</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-all"><X size={20} /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Select Laboratory</label>
@@ -133,11 +133,11 @@ function AddPaymentModal({ onClose, onSave }) {
                         onChange={() => toggleCase(c.id)}
                         className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary/20"
                       />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                          {c.patientName} 
+                      <div className="flex-1 min-w-0 py-0.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                          <p className="text-sm font-bold text-gray-800 truncate">{c.patientName}</p>
                           <span className="text-[10px] font-mono text-gray-400 font-normal">{c.patientNumber}</span>
-                        </p>
+                        </div>
                         <p className="text-[10px] text-gray-500">{c.prosthesis} • {c.deliveryDate}</p>
                       </div>
                       <div className="text-right">
@@ -157,15 +157,17 @@ function AddPaymentModal({ onClose, onSave }) {
             )}
           </div>
 
-          <FileUpload
-            label="Payment Attachment / Invoice Copy"
-            value={form.attachment}
-            onChange={(val) => setForm({ ...prev => ({ ...prev, attachment: val }) })}
-          />
+          <div className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100">
+            <FileUpload
+              label="Payment Attachment / Invoice Copy"
+              value={form.attachment}
+              onChange={(val) => setForm(prev => ({ ...prev, attachment: val }))}
+            />
+          </div>
 
-          <div className="pt-2 flex gap-3">
-            <button type="button" onClick={onClose} className="btn-ghost flex-1 py-3 text-sm rounded-2xl">Cancel</button>
-            <button type="submit" className="btn-primary flex-[2] py-3 text-sm rounded-2xl shadow-lg shadow-primary/20">
+          <div className="pt-2 flex flex-col sm:flex-row gap-3">
+            <button type="button" onClick={onClose} className="btn-ghost w-full sm:flex-1 py-3 text-sm rounded-2xl order-2 sm:order-1">Cancel</button>
+            <button type="submit" className="btn-primary w-full sm:flex-[2] py-3 text-sm rounded-2xl shadow-lg shadow-primary/20 order-1 sm:order-2">
               Record Payment
             </button>
           </div>
@@ -179,27 +181,27 @@ function ViewPaymentModal({ payment, onClose }) {
   if (!payment) return null;
   return (
     <div className="modal-overlay z-[100]" onClick={onClose}>
-      <div className="modal-content max-w-xl bg-white overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="bg-primary px-6 py-5 flex items-center justify-between text-white">
+      <div className="modal-content w-[95%] sm:max-w-xl bg-white overflow-hidden max-h-[95vh] flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="bg-primary px-5 py-4 md:px-6 md:py-5 flex items-center justify-between text-white">
           <div className="flex items-center gap-3">
-            <Eye size={20} />
-            <h2 className="font-bold text-lg">Payment Details</h2>
+            <Eye size={18} className="md:w-[20px]" />
+            <h2 className="font-bold text-base md:text-lg">Payment Details</h2>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-white/10 rounded-lg"><X size={20} /></button>
         </div>
-        <div className="p-6 space-y-6">
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+        <div className="p-4 md:p-6 space-y-6 overflow-y-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
             <div>
               <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Payment ID</p>
-              <h3 className="font-mono font-bold text-primary">#{payment.id.toString().slice(-6)}</h3>
+              <h3 className="font-mono font-bold text-primary text-sm sm:text-base">#{payment.id.toString().slice(-6)}</h3>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Total Amount</p>
-              <h3 className="text-lg font-bold text-gray-900">{payment.totalAmount} SAR</h3>
+              <h3 className="text-base sm:text-lg font-bold text-gray-900">{payment.totalAmount} SAR</h3>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-1">
               <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Laboratory</span>
               <p className="text-sm font-bold text-gray-800 flex items-center gap-2"><FlaskConical size={14} className="text-indigo-400" /> {payment.labName}</p>
@@ -226,7 +228,7 @@ function ViewPaymentModal({ payment, onClose }) {
           )}
         </div>
         <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
-          <button onClick={onClose} className="btn-primary px-8 py-2 text-sm rounded-xl">Close</button>
+          <button onClick={onClose} className="btn-primary w-full sm:w-auto px-8 py-2.5 text-sm rounded-xl">Close</button>
         </div>
       </div>
     </div>
@@ -266,7 +268,7 @@ export default function LabPayments() {
           <p className="section-subtitle text-xs md:text-sm">{filtered.length} total payment records</p>
         </div>
         {canCreate && (
-          <button onClick={() => setShowAddModal(true)} className="btn-primary py-2.5 px-5 text-sm shadow-md shadow-primary/20">
+          <button onClick={() => setShowAddModal(true)} className="btn-primary w-full sm:w-auto py-2.5 px-5 text-sm shadow-md shadow-primary/20">
             <Plus size={16} /> New Payment
           </button>
         )}
@@ -282,16 +284,17 @@ export default function LabPayments() {
         />
       </div>
 
-      <div className="card p-0 overflow-hidden">
+      {/* Desktop Table View */}
+      <div className="hidden md:block card p-0 overflow-hidden">
         <div className="table-container">
           <table className="table">
             <thead>
               <tr>
-                <th className="px-6">ID #</th>
-                <th>Laboratory</th>
-                <th>Invoice #</th>
-                <th>Date</th>
-                <th>Amount</th>
+                <th className="px-6 text-left">ID #</th>
+                <th className="text-left">Laboratory</th>
+                <th className="text-left">Invoice #</th>
+                <th className="text-left">Date</th>
+                <th className="text-left">Amount</th>
                 <th className="text-center">Cases</th>
                 <th className="text-right px-6">Actions</th>
               </tr>
@@ -327,6 +330,53 @@ export default function LabPayments() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile Card View */}
+      <div className="md:hidden space-y-4">
+        {filtered.length === 0 && <div className="card text-center py-10 text-gray-400">No payment records found</div>}
+        {filtered.map(p => (
+          <div key={p.id} className="card p-4 space-y-4 relative overflow-hidden active:scale-[0.98] transition-transform duration-100">
+             <div className="absolute right-0 top-0 w-16 h-16 bg-gradient-to-br from-primary/5 to-transparent rounded-bl-full" />
+             
+             <div className="flex justify-between items-start relative">
+                <div className="space-y-1">
+                  <span className="font-mono text-[10px] text-primary bg-primary/5 px-2 py-0.5 rounded-full">#{p.id.toString().slice(-6)}</span>
+                  <h3 className="font-bold text-gray-800 text-sm mt-1">{p.labName}</h3>
+                  <div className="flex items-center gap-2 text-gray-500">
+                    <FileText size={12} className="text-amber-500" />
+                    <span className="text-[11px] font-medium">Inv: {p.invoiceNumber}</span>
+                  </div>
+                </div>
+                <div className="text-right space-y-2">
+                  <p className="text-sm font-bold text-primary">{p.totalAmount} SAR</p>
+                  <div className="flex items-center gap-1.5 justify-end">
+                    <Calendar size={12} className="text-gray-400" />
+                    <span className="text-[10px] text-gray-500">{p.paymentDate}</span>
+                  </div>
+                </div>
+             </div>
+
+             <div className="pt-3 border-t border-gray-50 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                   <div className="px-2 py-0.5 rounded-lg bg-gray-100 text-[10px] font-bold text-gray-600">
+                      {p.caseCount} Case(s)
+                   </div>
+                   <StatusBadge status="Paid" />
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => setViewPayment(p)} className="btn-icon w-8 h-8 bg-gray-50 text-gray-400 hover:text-primary transition-colors">
+                    <Eye size={14} />
+                  </button>
+                  {canCreate && (
+                    <button className="btn-icon w-8 h-8 bg-gray-50 text-gray-400 hover:text-secondary transition-colors">
+                      <Edit2 size={14} />
+                    </button>
+                  )}
+                </div>
+             </div>
+          </div>
+        ))}
       </div>
     </div>
   );
